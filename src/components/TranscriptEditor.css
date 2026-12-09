@@ -1,0 +1,10 @@
+.pitchcut-transcript { border: 1px solid var(--line); border-radius: 12px; padding: 12px; min-width: 0; }
+.pitchcut-transcript summary { font-weight: 700; cursor: pointer; }
+.pitchcut-transcript p { color: var(--muted); font-size: .875rem; margin: 8px 0; overflow-wrap: anywhere; }
+.pitchcut-transcript p:empty { display: none; }
+.pitchcut-transcript-words { display: flex; flex-wrap: wrap; gap: 5px; max-height: 260px; overflow: auto; padding: 4px; }
+.pitchcut-transcript-words button { min-height: 34px; word-break: break-word; max-width: 100%; padding: 3px 7px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; }
+.pitchcut-transcript-words .pitchcut-word-cut { text-decoration: line-through; color: var(--muted); }
+.pitchcut-transcript-words button[aria-pressed="true"] { border-color: var(--lime); background: var(--lime); color: var(--ink); }
+.pitchcut-transcript-words button:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+.pitchcut-transcript-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 10px; }

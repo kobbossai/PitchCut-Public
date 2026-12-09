@@ -1,0 +1,48 @@
+.pc-library-sections,.pc-library-groups {display:grid;gap:9px;}
+.pc-library-panel {min-width:0;border:1px solid var(--line);border-radius:12px;background:#191d18;overflow:hidden;}
+.pc-library-backup {margin:16px 0 12px;}
+.pc-library-backup .backup-bar {margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;}
+.pc-library-title {font-size:inherit;margin:0;}
+.pc-library-toggle {width:100%;display:flex;gap:10px;justify-content:space-between;align-items:center;min-height:49px;padding:10px 13px;border:0;border-radius:0;background:transparent;color:#fff;text-align:left;font:inherit;font-weight:750;cursor:pointer;}
+.pc-library-toggle > span {display:flex;align-items:center;gap:9px;}
+.pc-library-toggle > span svg {flex:none;color:var(--lime);}
+.pc-library-toggle:focus-visible {outline:2px solid var(--lime);outline-offset:-3px;}
+.pc-library-toggle[aria-expanded="true"],.pc-library-backup[open]>.pc-library-toggle {background:#22291f;}
+.pc-library-toggle[aria-expanded="true"] .pc-library-chevron,.pc-library-backup[open] > .pc-library-toggle .pc-library-chevron {transform:rotate(180deg);}
+.pc-library-chevron {flex:none;color:var(--muted);}
+.pc-library-backup summary {list-style:none;}
+.pc-library-backup summary::-webkit-details-marker {display:none;}
+.pc-library-list {padding:12px;}
+.pc-library-list > p {color:var(--muted);margin:0 0 12px;}
+.pc-library-group .pc-library-toggle {min-height:44px;font-size:.9rem;}
+.pc-library-group-content {padding:10px;}
+.pc-media-badge { display:inline-block; border:1px solid var(--line); border-radius:999px; color:var(--muted); font-size:.74rem; line-height:1.3; padding:3px 8px; margin-bottom:4px; }
+.pc-media-badge.finished { border-color:var(--lime); color:var(--lime); }
+.pc-finished-card .library-info h3 { font-size:1rem; overflow-wrap:anywhere; margin:0 0 4px; }
+.pc-finished-card video { object-fit:contain; background:#101310; }
+.pc-library-empty { border:1px solid var(--line); border-radius:12px; padding:20px; }
+
+.pc-reel-archive ul {list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.pc-reel-archive li {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px;background:#151a15;border:1px solid var(--line);border-radius:9px}
+.pc-reel-archive li div {min-width:0;display:grid;gap:4px;overflow-wrap:anywhere}
+.pc-reel-archive li span {font-size:.85rem;color:var(--muted)}
+.pc-reel-archive li button {flex-shrink:0}
+@media(max-width:520px){.pc-reel-archive li{grid-template-columns:minmax(0,1fr)}}
+
+.pc-finished-grid {gap:12px}
+.pc-finished-card {overflow:hidden;background:#161b16;border-color:#333c32}
+.pc-finished-card .library-thumb {background:radial-gradient(ellipse at 50% 30%,#30382d,#111510 75%);border-bottom:1px solid var(--line)}
+.pc-finished-card .library-thumb video {display:block;background:transparent;object-fit:contain}
+.pc-finished-card .library-info {padding:12px;min-width:0}
+.pc-finished-card .library-info h3 {font-size:.98rem;line-height:1.38;margin:0}
+.pc-finished-card time {display:block;color:var(--muted);font-size:.8rem;margin:4px 0 12px}
+.pc-finished-card .library-info .pc-finished-actions {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.pc-finished-actions .button {min-height:44px;justify-content:center;white-space:nowrap}
+.pc-finished-actions .pc-finished-delete {color:#f5b8ab}
+.pc-finished-actions .pc-finished-delete:hover {background:#3a2422;border-color:#90615b}
+.pc-finished-save-note {grid-row:2;grid-column:1/-1;font-size:.82rem;color:var(--muted);margin:0}
+
+.pc-reel-archive li .pc-reel-archive-actions {display:grid;grid-template-columns:max-content 44px;align-items:center;gap:8px;min-width:0;justify-content:start}
+.pc-reel-archive-actions .button {height:44px;min-height:44px;min-width:0;width:auto;padding:0 12px;font-size:13px;white-space:nowrap}
+.pc-reel-archive-actions .pc-reel-archive-delete {width:44px;padding:0;justify-content:center;color:#f3b9ad}
+.pc-reel-archive-actions .pc-reel-archive-delete:hover {background:#3a2422;border-color:#90615b}

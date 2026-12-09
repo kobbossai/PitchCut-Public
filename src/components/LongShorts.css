@@ -1,0 +1,15 @@
+.pc-long-shorts {width:min(100%,680px); overflow-wrap:anywhere}
+.pc-long-shorts video {display:block;width:100%;max-height: min(32dvh,360px);aspect-ratio:9/16;object-fit:contain;background:#10110f;border-radius:12px}
+.pc-long-shorts video.pc-shorts-fill {width:min(100%,24dvh);margin-inline:auto;object-fit:cover}
+.pc-long-shorts progress {display:block;width:100%;margin:.5rem 0}
+.pc-shorts-list {padding:0;list-style:none;display:grid;gap:.45rem;margin:0}
+.pc-shorts-list button {width:100%;height:auto;min-height:44px;white-space:normal;display:grid;gap:.25rem;justify-items:start;text-align:left;padding:.6rem .75rem}
+.pc-shorts-list button[aria-pressed=true] {outline:2px solid #8abf86;outline-offset:-2px}
+.pc-shorts-list span {font-size:.8rem}
+.pc-shorts-edit,.pc-shorts-times,.pc-shorts-actions {display:grid;gap:.65rem}
+.pc-shorts-times,.pc-shorts-actions {grid-template-columns:repeat(2,minmax(0,1fr))}
+.pc-shorts-actions button {min-height:44px;height:auto;white-space:normal}
+.pc-shorts-times label {display:grid;gap:.25rem;font-size:.85rem}
+.pc-shorts-times input {width:100%;min-height:44px;color:inherit;background:#181c18;border:1px solid #596059;border-radius:.5rem;padding:.5rem;font-size:16px}
+.pc-shorts-fit {display:flex;align-items:center;gap:.5rem;min-height:44px}
+.pc-shorts-filename {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

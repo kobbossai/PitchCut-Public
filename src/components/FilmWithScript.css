@@ -1,0 +1,22 @@
+.camera-dialog.pitchcut-film { overflow-y: auto; }
+.pitchcut-film .camera-viewfinder { min-height: 215px; }
+.pitchcut-film .camera-controls { margin-bottom: 10px; }
+.pitchcut-film .film-prompt { position: absolute; top: 60px; left: 10px; right: 10px; width: min(calc(100% - 20px), 38ch); margin-inline: auto; padding: 9px 12px; border-radius: 9px; background: #121510e8; color: #fff; text-align: center; }
+.pitchcut-film .film-prompt small { font-size: 12px; color: #e0ead2; }
+.pitchcut-film .film-prompt-line { font-size: clamp(17px, 4.2vw, 23px); line-height: 1.27; overflow-wrap: anywhere; max-height: 4.4em; overflow: auto; }
+.pitchcut-film .film-line-controls { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap; padding-top: 7px; }
+.pitchcut-film .film-line-controls .button { font-size: 12px; min-height: 42px; padding: 8px 9px; }
+.pitchcut-film .film-settings { flex: none; font-size: 13px; }
+.pitchcut-film .film-settings summary { color: var(--lime); cursor: pointer; padding: 8px 3px; }
+.pitchcut-film .film-settings-content { padding: 6px 3px; display: grid; gap: 9px; }
+.pitchcut-film .film-settings-content label { display: grid; gap: 5px; }
+.pitchcut-film .film-settings-content textarea, .pitchcut-film .film-settings-content select { box-sizing: border-box; width: 100%; border: 1px solid var(--line); border-radius: 7px; background: #192015; color: #fff; padding: 8px; font-size: 16px; }
+.pitchcut-film .film-settings-content p { margin: 0; color: var(--muted); }
+@media (max-width: 720px) and (orientation: portrait) and (display-mode: standalone) {
+  .camera-dialog.pitchcut-film { padding-top: calc(15px + max(env(safe-area-inset-top, 0px), 52px)); }
+}
+
+.film-lens-controls { display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+.film-lens-controls button { min-height:44px; }
+.film-lens-controls button[aria-pressed="true"] { border-color:var(--lime); color:var(--lime); }
+.film-lens-note { margin:0; color:var(--muted); font-size:0.78rem; text-align:center; }

@@ -1,0 +1,15 @@
+
+.pc-combine-overlay { position:fixed; inset:0; z-index:100; display:grid; place-items:center; padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom)); background:#000b; }
+.pc-combine-panel { width:min(100%,560px); max-height:100%; min-height:0; overflow-y:auto; border:1px solid var(--line); border-radius:18px; background:#191e18; padding:18px; }
+.pc-combine-panel p { margin:8px 0 12px; }
+.pc-combine-title,.pc-combine-order li,.pc-combine-transition { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.pc-combine-order { padding:0; list-style:none; }
+.pc-combine-order li { min-height:44px; border-bottom:1px solid var(--line); }
+.pc-combine-order label { display:flex; align-items:center; min-width:0; gap:8px; }
+.pc-combine-order label span { overflow-wrap:anywhere; }
+.pc-combine-order li>div { display:flex; flex:none; }
+.pc-combine-order .icon-button { width:40px; height:40px; }
+.pc-combine-transition { margin:12px 0; }
+.pc-combine-transition select { background:#191e18; color:inherit; padding:8px; border-radius:8px; }
+.pc-combine-result { display:grid; gap:8px; margin-top:12px; }
+.pc-combine-result video { width:100%; max-height:42dvh; background:black; }

@@ -1,0 +1,18 @@
+
+.pc-settings-fold {border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#1b211a;margin:0 0 10px}
+.pc-settings-fold summary {display:flex;align-items:center;gap:10px;min-height:45px;list-style:none;padding:8px 12px;cursor:pointer}
+.pc-settings-fold summary::-webkit-details-marker {display:none}
+.pc-settings-fold summary h3 {font-size:1rem;margin:0}
+.pc-settings-fold:not([open]) summary {background:#1b211a}
+.pc-settings-fold[open] summary {background:#222a20;border-bottom:1px solid var(--line)}
+.pc-settings-fold summary:focus-visible {outline:2px solid var(--lime);outline-offset:-3px}
+.pc-settings-fold .pc-settings-chevron {margin-left:auto;flex:none;color:var(--muted)}
+.pc-settings-fold[open] .pc-settings-chevron {transform:rotate(180deg)}
+.pc-settings-fold-content {display:grid;gap:8px;padding:11px 12px;font-size:.91rem;align-items:start}
+.pc-settings-fold-content p {margin:0;color:var(--muted)}
+.pc-settings-fold-content .button {justify-self:start;min-height:42px}
+.pc-settings-fold-content small {color:var(--muted)}
+.pc-owner-learning-row {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+.pc-owner-learning-row h3 {margin:0}
+.pc-owner-learning-row .pc-owner-learning-action {flex:none;min-height:44px;padding:0 9px;gap:5px;font-size:12px;white-space:nowrap}
+.pc-owner-learning-action:focus-visible {outline:2px solid var(--lime);outline-offset:2px}

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+public/models/
+public/ort/
+public/assets/*.wasm
+public/assets/*.tflite
+public/assets/*.js
+public/fonts/*.ttf
+*.part
+.env*

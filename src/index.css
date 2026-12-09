@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 120 5% 8%;
+    --foreground: 80 18% 96%;
+    --border: 120 3% 25%;
+    --input: 120 3% 25%;
+    --ring: 83 90% 66%;
+    --radius: 0.625rem;
+  }
+  * { border-color: hsl(var(--border)); }
+  html { color-scheme: dark; background: #141613; }
+  body { min-height: 100dvh; }
+}
+
+/* Prevent unintended double-tap zoom, but keep pinch zoom available. */
+html.pc-ios-home{touch-action:manipulation}
+html.pc-ios-home :is(input:not([type]),input[type=text],input[type=search],input[type=email],input[type=url],input[type=number],input[type=password],textarea):focus{font-size:max(16px,1em)}
+
+/* Only used when the iPhone ignores the one-time viewport reset at launch. */
+html.pc-fit-fallback{zoom:var(--pc-fit-inverse);width:var(--pc-fit-width);overflow-x:clip}
+html.pc-fit-fallback #root{position:relative;left:var(--pc-fit-left)}
+html.pc-fit-fallback :is(.mobile-header,.bottom-nav){left:var(--pc-fit-left);right:auto;width:var(--pc-fit-width)}
+html.pc-fit-fallback .mobile-header{top:var(--pc-fit-top)}
+html.pc-fit-fallback .bottom-nav{bottom:var(--pc-fit-bottom)}

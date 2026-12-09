@@ -1,0 +1,4 @@
+Google MediaPipe Tasks Vision 1.2.3 (Apache 2.0): https://www.npmjs.com/package/@mediapipe/tasks-vision/v/1.2.3
+Google MediaPipe Selfie Segmentation, square float16 v1 (Apache 2.0): https://developers.google.com/edge/mediapipe/solutions/vision/image_segmenter#selfie_segmentation_model
+
+PitchCut public staging modification: suppress optional outbound model telemetry; no inference code/model changes. Original vendor JS SHA-256 FB0C02C296F44CE0CC324BA16BD646D8773EB4A7847DB4019CC4D0430DB7A9B5.
