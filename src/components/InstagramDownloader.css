@@ -1,0 +1,4 @@
+.public-ig-import form,.public-ig-import label:first-child{display:grid;gap:.45rem;margin-block:.5rem}
+.public-ig-import input[type=url]{min-width:0;width:100%;padding:.6rem}
+.public-ig-import video{display:block;width:100%;height:min(45vh,350px);object-fit:contain;background:#151515;border-radius:.6rem;margin-block:.5rem}
+.public-ig-actions{display:flex;gap:.5rem;flex-wrap:wrap;align-items:start}

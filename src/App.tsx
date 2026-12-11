@@ -1,3 +1,4 @@
+import InstagramDownloader from './components/InstagramDownloader'
 import {checkPublicUpdate} from './lib/public-update'
 import VideoTransfer,{VideoDownload} from './components/VideoTransfer'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -433,7 +434,7 @@ export default function App() {
           <p className="pc-build-status" role="status"><span aria-hidden="true"/>{busy || (clips.length < 2 ? 'Auto Build and Combine use two or more clips. Long Video to Shorts uses one.' : 'Choose up to 10 clips for Auto Build or Combine. For Shorts, choose one video.')}</p>
           {error && <div className="status-message error" role="alert"><CircleAlert size={19} /><span>{error}</span></div>}
           <div className="pc-build-tools">
-            <section className="pc-build-card"><h2>Watermark Removal</h2><p>Coming soon</p></section>
+            <InstagramDownloader disabled={!!busy || loading || reelBusy} onImport={file=>importFiles([file])} />
             <section className="pc-build-card" aria-labelledby="auto-build-tool">
               <div className="pc-build-card-heading"><span className="pc-workspace-symbol"><Sparkles size={20} aria-hidden="true"/></span><div><h2 id="auto-build-tool">Auto Build</h2><p>Find the hook, demo and call to action, then review the suggested order.</p></div></div>
               <button type="button" className="button secondary" disabled={!!busy || loading || clips.length < 2} onClick={() => setAutoBuildOpen(true)}><Sparkles size={17} />Open Auto Build</button>
