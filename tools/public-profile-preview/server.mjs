@@ -16,6 +16,7 @@ export async function createPreview({ port = 4174, deployment, testBuffer } = {}
       !/^[0-9a-f]{64}$/i.test(deployment.authSecret) || typeof deployment.sendMail !== 'function')) {
     throw new Error('Invalid deployment configuration')
   }
+  if (deployment?.preview && (!deployment.ownerLogin || !deployment.getPreviewMail || deployment.buffer)) throw new Error('Owner-only preview requires a test inbox and disables Buffer.')
   const db = new DatabaseSync(deployment?.dbPath || ':memory:')
   const mail = deployment?.sendMail
   const message = async (type, { user, url }) => {
@@ -61,10 +62,16 @@ export async function createPreview({ port = 4174, deployment, testBuffer } = {}
     }
     try {
       if (req.headers.host !== originUrl.host) return send(421, {})
+      if (deployment?.preview) {
+        if (req.headers['tailscale-user-login'] !== deployment.ownerLogin) return send(403, {})
+        req.headers.cookie = (req.headers.cookie || '').split(';').map(value => value.trim())
+          .filter(value => value.startsWith('__Secure-pitchcut_public.')).join('; ')
+      }
       req.headers['x-pitchcut-client-ip'] = req.socket.remoteAddress
       const url = new URL(req.url, origin)
       const path = url.pathname
-      if (req.method === 'GET' && path === '/api/settings') return send(200,{ recovery:Boolean(mail), buffer:Boolean(buffer) })
+      if (req.method === 'GET' && path === '/api/settings') return send(200,{ recovery:Boolean(mail), buffer:Boolean(buffer), preview:Boolean(deployment?.preview) })
+      if (deployment?.preview && req.method === 'GET' && path === '/api/test-inbox') return send(200, deployment.getPreviewMail())
       if (req.method === 'GET' && mail && (path === '/api/auth/verify-email' || /^\/api\/auth\/reset-password\/[a-z0-9_-]{8,128}$/i.test(path))) return await handleAuth(req, res)
       if (req.method === 'GET' && assets.has(path)) {
         const asset = assets.get(path)
@@ -76,7 +83,33 @@ export async function createPreview({ port = 4174, deployment, testBuffer } = {}
         const size = Number(req.headers['content-length'])
         if (!Number.isInteger(size) || size > 8192 || size < 2) return send(413, {})
       }
-      if (req.method === 'POST' && authPaths.has(path)) return await handleAuth(req, res)
+      if (req.method === 'POST' && authPaths.has(path)) {
+        if (deployment?.preview && ['/api/auth/sign-up/email','/api/auth/request-password-reset','/api/auth/send-verification-email'].includes(path)) {
+          const chunks = []
+          let size = 0
+          for await (const chunk of req) {
+            size += chunk.length
+            if (size > 8192) return send(413,{})
+            chunks.push(chunk)
+          }
+          const body = Buffer.concat(chunks)
+          let parsed
+          try { parsed = JSON.parse(body.toString('utf8')) } catch { return send(400,{}) }
+          if (!/^[a-z0-9._+-]{1,64}@example\.invalid$/i.test(parsed?.email || '')) return send(400,{})
+          const request = new Request(origin + req.url, {
+            method:'POST', headers:fromNodeHeaders(req.headers), body
+          })
+          const response = await auth.handler(request)
+          for (const [key,value] of response.headers) {
+            if (key !== 'set-cookie') res.setHeader(key,value)
+          }
+          const cookies=response.headers.getSetCookie()
+          if (cookies.length) res.setHeader('Set-Cookie',cookies)
+          res.writeHead(response.status)
+          return res.end(Buffer.from(await response.arrayBuffer()))
+        }
+        return await handleAuth(req, res)
+      }
       const isBuffer = buffer && path.startsWith('/api/buffer/')
       if (!isBuffer && (path !== '/api/profile' || !['GET', 'POST'].includes(req.method))) return send(404, {})
       const session = await auth.api.getSession({ headers: fromNodeHeaders(req.headers) })

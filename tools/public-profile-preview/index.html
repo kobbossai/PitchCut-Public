@@ -1,6 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PitchCut Public · Profile preview</title><link rel="stylesheet" href="/style.css"><script src="/ui.js" defer></script></head><body><main>
 <header><p class="brand">KOBBOSS / PITCHCUT</p><h1>Your creator profile</h1><p>Manage your own posting preferences. Public editing doesn’t require an account.</p></header>
 <p id="status" role="status" aria-live="polite"></p>
+<details id="test-inbox" hidden><summary>Open test inbox</summary><p>No real email is sent. Use an address ending in <strong>@example.invalid</strong>, such as <strong>marty@example.invalid</strong>.</p><button type="button" id="refresh-inbox">Refresh inbox</button><ul id="inbox-items"></ul></details>
 <section id="forms" hidden>
 <form id="signin"><h2>Sign in</h2><label>Email <input name="email" type="email" autocomplete="username" required></label><label>Password <input name="password" type="password" autocomplete="current-password" required></label><button>Sign in</button></form>
 <form id="signup"><h2>Create an account</h2><label>Display name <input name="name" autocomplete="nickname" maxlength="80" required></label><label>Email <input name="email" type="email" autocomplete="username" required></label><label>Password <input name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required></label><button>Create account</button></form>

@@ -1,1 +1,4 @@
 node_modules/
+isolated-preview-state/
+owner-preview-smoke.cjs
+cleanup-preview-smoke.mjs

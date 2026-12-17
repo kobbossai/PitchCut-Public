@@ -4,6 +4,24 @@ const forms = get('forms')
 const profile = get('profile')
 const prefs = get('prefs')
 let settings = {recovery:false, buffer:false}
+async function showInbox() {
+  const response=await api('/api/test-inbox')
+  if(!response.ok) throw new Error()
+  const list=get('inbox-items')
+  list.replaceChildren()
+  for(const item of await response.json()) {
+    const url=new URL(item.url)
+    if(url.origin!==location.origin) continue
+    const li=document.createElement('li')
+    const link=document.createElement('a')
+    link.href=url.href
+    link.textContent=(item.type==='verify-email' ? 'Verify account: ' : 'Reset password: ')+item.to
+    li.append(link)
+    list.append(li)
+  }
+  if(!list.children.length) list.textContent='No test email yet.'
+}
+get('refresh-inbox').addEventListener('click',e=>void run(showInbox,e.currentTarget))
 const initialParams = new URLSearchParams(location.search)
 const api = (path, data) => fetch(path, {
   cache: 'no-store',
@@ -64,7 +82,10 @@ for (const [id, path] of [['signin','sign-in'],['signup','sign-up']]) {
       }
       form.reset()
       await refresh()
-      if (id === 'signup' && settings.recovery) status.textContent = 'Check your email, then sign in.'
+      if (id === 'signup' && settings.recovery) {
+        status.textContent = settings.preview ? 'Open the test inbox to verify, then sign in.' : 'Check your email, then sign in.'
+        if (settings.preview) { get('test-inbox').open=true; await showInbox() }
+      }
     }, e.submitter)
   })
 }
@@ -85,7 +106,8 @@ get('recover').addEventListener('submit', e => {
   void run(async () => {
     const response = await api('/api/auth/request-password-reset', { email:form.elements.email.value, redirectTo:location.origin + '/reset-password' })
     if (!response.ok) throw new Error()
-    status.textContent = 'If this email has an account, a reset link will be sent.'
+    status.textContent = settings.preview ? 'If this test account exists, its reset link is in the test inbox.' : 'If this email has an account, a reset link will be sent.'
+    if (settings.preview) { get('test-inbox').open=true; await showInbox() }
   },e.submitter)
 })
 get('reset').addEventListener('submit', e => {
@@ -123,6 +145,15 @@ void run(async () => {
     status.textContent = 'This link cannot be used. Request a new reset link.'
   }
   get('recover').hidden = !settings.recovery
+  if (settings.preview) {
+    document.querySelector('header p:last-child').textContent='Private preview. No real email, video uploads or social connections.'
+    get('test-inbox').hidden=false
+    document.querySelectorAll('input[type=email]').forEach(input=>{
+      input.placeholder='marty@example.invalid'
+      input.pattern='[a-zA-Z0-9._+\\-]+@example[.]invalid'
+    })
+    await showInbox()
+  }
   if (!settings.recovery) {
     document.querySelector('header p:last-child').textContent = 'Local preview. Use made-up details; data is temporary.'
   }
