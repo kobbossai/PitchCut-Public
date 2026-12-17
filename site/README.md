@@ -1,0 +1,4 @@
+# KobBoss AI PitchCut web release
+The static KobBoss landing page is in this folder. In production it is served at the site root, with the separately built public editor at /editor/. Copy the three versioned icon PNGs from public/icons into the site root icons folder as well.
+The Owner sign-in button opens the existing Clean Cozy workspace. The public editor needs no account and this build does not include any of the private owner services or credentials.
+Build using the instructions in the repository README. The hosted version does not distribute the two FFmpeg core binaries: its /editor/assets/web-ffmpeg-core.js and .wasm URLs redirect to the corresponding files under the pinned @ffmpeg/core@0.12.10 dist/esm path on jsDelivr.

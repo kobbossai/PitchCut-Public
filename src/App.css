@@ -1,12 +1,12 @@
 :root {
-  --ink: oklch(0.17 0.012 140);
-  --ink-soft: oklch(0.21 0.012 140);
-  --panel: oklch(0.235 0.012 140);
-  --line: oklch(0.34 0.012 140);
+  --ink: #081426;
+  --ink-soft: #0d1e35;
+  --panel: #132b49;
+  --line: #2d4b6e;
   --paper: oklch(0.965 0.012 105);
   --muted: oklch(0.71 0.012 140);
-  --lime: oklch(0.91 0.2 120);
-  --lime-dark: oklch(0.26 0.065 125);
+  --lime: #71bfff;
+  --lime-dark: #173a5a;
   --danger: oklch(0.7 0.19 28);
 }
 
