@@ -18,11 +18,10 @@ body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 78% 0,#142
 .shell{width:min(100% - 40px,1080px);margin-inline:auto}
 header{display:flex;align-items:center;justify-content:space-between;padding:clamp(22px,4vw,40px) 0 18px}
 .brand{display:inline-flex;align-items:center;gap:11px;color:var(--paper);font-weight:780;font-size:1.25rem;letter-spacing:-.025em}
-.hero-logo{display:block;width:clamp(43px,7.3vw,82px);height:auto;flex:none;border-radius:clamp(11px,1.65vw,18px);border:1px solid #5275a3}.title-lockup{display:flex;align-items:center;gap:clamp(10px,1.8vw,20px);width:max-content;max-width:100%}
 .owner{display:inline-flex;align-items:center;min-height:44px;padding:6px 0 6px 12px;color:#a8bcd8;font-size:.79rem;text-decoration:none;font-weight:650}.owner:hover{color:#edf5ff;text-decoration:underline}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.88fr);align-items:center;gap:clamp(24px,5vw,67px);border:1px solid var(--line);border-radius:30px;overflow:hidden;padding:clamp(28px,5.5vw,64px);background:radial-gradient(ellipse at 115% 110%,#24416a 0,transparent 62%),linear-gradient(135deg,#15263f,#0e1c30 68%);box-shadow:0 24px 70px #02060d66}
 .kicker{margin:0 0 10px;color:var(--accent);letter-spacing:.16em;text-transform:uppercase;font-size:.72rem;font-weight:800}
-h1{margin:0;color:#f8fbff;font-size:clamp(3.37rem,8.55vw,6.3rem);font-weight:790;line-height:.96;letter-spacing:-.047em}
+h1{margin:0;color:#f8fbff;font-size:clamp(4.1rem,9vw,7.35rem);font-weight:790;line-height:.96;letter-spacing:-.047em}
 .tagline{margin:16px 0 11px;color:#dceaff;font-size:clamp(1.27rem,2.5vw,1.96rem);line-height:1.18;font-weight:755;letter-spacing:-.036em}
 .tagline strong{color:var(--accent);font-weight:inherit}
 .intro{margin:0;color:var(--muted);font-size:1rem;max-width:41ch}
@@ -33,13 +32,18 @@ h1{margin:0;color:#f8fbff;font-size:clamp(3.37rem,8.55vw,6.3rem);font-weight:790
 .secondary{background:#142844;color:#edf5ff;border:1px solid #456184}
 .secondary:hover{background:#203958}
 .note{margin:9px 0 0;color:#a8bad2;font-size:.79rem}
+.home-guide{max-width:400px;margin:19px 0 0;padding:13px 14px;border:1px solid #405b7c;border-radius:13px;background:#10233d;color:#d6e5f8}
+.home-guide h2{margin:0 0 3px;color:#f1f7ff;font-size:.95rem;letter-spacing:-.015em}
+.home-guide p{margin:3px 0;font-size:.8rem;line-height:1.42}
+.home-guide .no-store{margin:0 0 8px;color:#b6cde9}
+.home-guide strong{color:#eef5ff}
 .reel{position:relative;z-index:0;min-width:0;border:1px solid #45658e;border-radius:22px;background:#0b172a;box-shadow:0 20px 44px #03071077;padding:13px;transform:rotate(-3deg)}
 .reel-bar,.reel-meta{display:flex;align-items:center;justify-content:space-between;color:#b3c8e3;font-size:.63rem;letter-spacing:.12em;font-weight:760}
 .reel-bar{padding:2px 2px 10px}
 .reel-dots{color:#7daeff;letter-spacing:.2em}
 .frame{position:relative;display:grid;place-items:center;aspect-ratio:1.55;border:1px solid #365787;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 77% 22%,#78b6ff 0%,#416baf 16%,transparent 48%),linear-gradient(150deg,#243b65 2%,#172d50 50%,#25385b)}
 .frame::before{content:"";position:absolute;inset:13% 17%;border:1px solid #c7e2ff35;border-radius:8px}
-.frame-mark{isolation:isolate;display:grid;place-items:center;width:55px;height:55px;border:1px solid #b7d9ff9c;border-radius:18px;background:#162d54b3;color:#e7f3ff;font-size:1.38rem}
+.frame-logo{position:relative;display:block;width:58%;max-width:205px;min-width:80px;aspect-ratio:1;height:auto;border-radius:20%;border:1px solid #a9d1ff75;box-shadow:0 16px 37px #06112690}
 .frame-caption{position:absolute;bottom:9%;margin:0;background:#0b1834c7;color:#edf5ff;border-radius:4px;font-size:.7rem;font-weight:700;padding:3px 8px}
 .reel-meta{margin-top:12px}
 .tracks{position:relative;display:grid;grid-template-columns:2fr .8fr 1.5fr;gap:5px;margin-top:7px}
@@ -53,7 +57,7 @@ footer strong{color:#102747;font-weight:780}
 .coffee:focus-visible{outline-color:#163a67}
 a:focus-visible{outline:2px solid #c6e2ff;outline-offset:4px}
 @media(max-width:760px){.shell{width:min(100% - 30px,560px)}.hero{grid-template-columns:1fr;border-radius:23px;padding:clamp(24px,6vw,36px)}.reel{display:none}.actions{width:100%}footer{padding:14px 16px;margin-top:15px;text-wrap:pretty}}
-@media(max-width:350px){h1{font-size:3rem}.hero-logo{width:38px}}
+@media(max-width:350px){h1{font-size:3.55rem}}
 </style>
 </head>
 <body>
@@ -62,7 +66,7 @@ a:focus-visible{outline:2px solid #c6e2ff;outline-offset:4px}
   <main class="hero" aria-labelledby="title">
     <div>
       <p class="kicker">Your clips. Your cut.</p>
-      <div class="title-lockup"><img class="hero-logo" src="/icons/kobboss-pitchcut-icon-v1-192.png" width="82" height="82" alt=""><h1 id="title">PitchCut</h1></div>
+      <h1 id="title">PitchCut</h1>
       <p class="tagline">Film it. <strong>Keep the good bits.</strong></p>
       <p class="intro">Turn raw footage into a finished video right in your browser. Trim and join clips, add captions and titles, then export an MP4.</p>
       <div class="actions">
@@ -70,10 +74,16 @@ a:focus-visible{outline:2px solid #c6e2ff;outline-offset:4px}
         <a class="action secondary" href="/editor/">Continue as guest</a>
       </div>
       <p class="note">No account needed to edit.</p>
+      <section class="home-guide" aria-labelledby="home-guide-title">
+        <h2 id="home-guide-title">Add PitchCut to your home screen</h2>
+        <p class="no-store">No App Store or Google Play download needed.</p>
+        <p><strong>iPhone:</strong> Open this page in Safari. Tap Share (under the page menu if needed), then Add to Home Screen and Add.</p>
+        <p><strong>Android:</strong> Open this page in Chrome. Tap the three-dot menu, then Install and create shortcut &rarr; Create shortcut &rarr; Add. On some phones it says Add to Home screen.</p>
+      </section>
     </div>
     <div class="reel" aria-hidden="true">
       <div class="reel-bar"><span>PITCHCUT / REEL EDIT</span><span class="reel-dots">&#9679; &#9679; &#9679;</span></div>
-      <div class="frame"><span class="frame-mark">&#9654;</span><span class="frame-caption">Keep the good bits.</span></div>
+      <div class="frame"><img class="frame-logo" src="/icons/kobboss-pitchcut-icon-v1-192.png" width="205" height="205" alt=""></div>
       <div class="reel-meta"><span>TIMELINE</span><span>00:00 / 00:15</span></div>
       <div class="tracks"><i></i><i></i><i></i></div>
     </div>
