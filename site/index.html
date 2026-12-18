@@ -32,8 +32,11 @@ h1{margin:0;color:#f8fbff;font-size:clamp(4.1rem,9vw,7.35rem);font-weight:790;li
 .secondary{background:#142844;color:#edf5ff;border:1px solid #456184}
 .secondary:hover{background:#203958}
 .note{margin:9px 0 0;color:#a8bad2;font-size:.79rem}
-.home-guide{max-width:400px;margin:19px 0 0;padding:13px 14px;border:1px solid #405b7c;border-radius:13px;background:#10233d;color:#d6e5f8}
-.home-guide h2{margin:0 0 3px;color:#f1f7ff;font-size:.95rem;letter-spacing:-.015em}
+.home-guide{max-width:400px;margin:2px 0 0;color:#d6e5f8}
+.home-guide summary{width:fit-content;min-height:44px;padding:11px 0;cursor:pointer;font-size:.82rem;font-weight:690;color:#c4deff}
+.home-guide summary:hover{text-decoration:underline;text-underline-offset:3px}
+.home-guide summary:focus-visible{outline:2px solid #c6e2ff;outline-offset:3px;border-radius:4px}
+.home-guide-body{padding:10px 13px;border:1px solid #405b7c;border-radius:10px;background:#10233d}
 .home-guide p{margin:3px 0;font-size:.8rem;line-height:1.42}
 .home-guide .no-store{margin:0 0 8px;color:#b6cde9}
 .home-guide strong{color:#eef5ff}
@@ -74,12 +77,14 @@ a:focus-visible{outline:2px solid #c6e2ff;outline-offset:4px}
         <a class="action secondary" href="/editor/">Continue as guest</a>
       </div>
       <p class="note">No account needed to edit.</p>
-      <section class="home-guide" aria-labelledby="home-guide-title">
-        <h2 id="home-guide-title">Add PitchCut to your home screen</h2>
+      <details class="home-guide">
+        <summary>Add to home screen</summary>
+        <div class="home-guide-body">
         <p class="no-store">No App Store or Google Play download needed.</p>
         <p><strong>iPhone:</strong> Open this page in Safari. Tap Share (under the page menu if needed), then Add to Home Screen and Add.</p>
         <p><strong>Android:</strong> Open this page in Chrome. Tap the three-dot menu, then Install and create shortcut &rarr; Create shortcut &rarr; Add. On some phones it says Add to Home screen.</p>
-      </section>
+        </div>
+      </details>
     </div>
     <div class="reel" aria-hidden="true">
       <div class="reel-bar"><span>PITCHCUT / REEL EDIT</span><span class="reel-dots">&#9679; &#9679; &#9679;</span></div>
