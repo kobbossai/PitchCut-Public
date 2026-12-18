@@ -1,6 +1,6 @@
 # PitchCut Standalone
 
-PitchCut is a local-first video editor. Import and join clips, cut dead air, generate on-device English captions with the optional local speech model, use Reel Edit and Auto Build, and export MP4. No PitchCut account or subscription is required.
+PitchCut is a local-first video editor. Import and join clips, cut dead air, generate on-device English captions with the optional local speech model, use Reel Edit and Auto Build, and export MP4. In Reel Edit, add timed captions manually or use optional on-device speech recognition. Drag, resize and centre titles or captions, then tap them to customise the text, outline or box colour. No PitchCut account or subscription is required.
 
 The Socials workspace can copy a caption and open Buffer in a new tab. Download your video and upload it yourself; PitchCut does not connect to Buffer or post on your behalf. TikTok Shop remains a roadmap card. Build includes an optional Instagram Downloader for your own authorised Reels. There is no adaptive learning loop.
 
@@ -22,7 +22,7 @@ Open the loopback address printed by Vite. Model and runtime download scripts ve
 
 ## Optional Instagram Downloader
 
-The public editor remains local-first. In **Build → Instagram Downloader**, you can preview, save the original MP4, open it in Studio, or clear it without modifying a saved copy. There is no shared downloader or posting account.
+The public editor remains local-first. In **Build â†’ Instagram Downloader**, you can preview, save the original MP4, open it in Studio, or clear it without modifying a saved copy. There is no shared downloader or posting account.
 
 After building the editor, use your own approved Meta professional Instagram account and **Instagram API with Facebook Login** media-read grant. Set `PITCHCUT_IG_ACCOUNT` (the connected Instagram account ID) and `PITCHCUT_IG_TOKEN` in your local shell or secret store, then run:
 

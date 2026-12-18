@@ -1,3 +1,5 @@
+import {reelCaptionAss} from './reel-karaoke'
+import type {ReelCaptionLook} from './reel-text-style'
 import { FFmpeg } from '@ffmpeg/ffmpeg'
 import { fetchFile, toBlobURL } from '@ffmpeg/util'
 import { captionOverlayFilter, prepareCaptionOverlays, silenceRanges } from './export-rules'
@@ -5,7 +7,7 @@ import { captionOverlayFilter, prepareCaptionOverlays, silenceRanges } from './e
 const engineBase = new URL(location.protocol==='pitchcut:'?'desktop-codecs/ffmpeg-core':'assets/web-ffmpeg-core',document.baseURI).href
 
 export type Segment = { id: string; start: number; end: number; enabled: boolean; deadAir?: true; kind?: 'silence' | 'filler' | 'retake' | 'manual'; label?: string }
-export type Caption = { id: string; start: number; end: number; text: string; timing?: 'source' | 'output' }
+export type Caption = { id: string; start: number; end: number; text: string; timing?: 'source' | 'output'; wordStarts?:number[] }
 export type SilenceSettings = { threshold: number; minimum: number; padding: number }
 export type RenderOptions = {
   file: File
@@ -13,6 +15,8 @@ export type RenderOptions = {
   captions: Caption[]
   speed?: number
   preserveDimensions?: boolean
+  reelKaraokeAspect?:number
+  reelKaraokeLook?:ReelCaptionLook
   exportFps?: 30 | 60
   onProgress: (value: number, eta?:number) => void
   signal?:AbortSignal
@@ -128,7 +132,7 @@ export function safePlaybackSpeed(value: unknown): number {
   return typeof value === 'number' && studioSpeeds.some((speed) => speed === value) ? value : 1
 }
 
-export async function renderVideo({ file, segments, captions, speed, preserveDimensions=false, exportFps, onProgress, onLog, signal }: RenderOptions): Promise<Blob> {
+export async function renderVideo({ file, segments, captions, speed, preserveDimensions=false, reelKaraokeAspect, reelKaraokeLook, exportFps, onProgress, onLog, signal }: RenderOptions): Promise<Blob> {
   const rate = safePlaybackSpeed(speed)
   const active = segments.filter((segment) => segment.enabled && segment.end - segment.start > 0.02)
   if (!active.length) throw new Error('Enable at least one timeline segment before exporting.')
@@ -140,6 +144,7 @@ export async function renderVideo({ file, segments, captions, speed, preserveDim
   const output = `pitchcut-${runId}.mp4`
   const fontFile = `caption-font-${runId}.ttf`
   const captionFiles: string[] = []
+  let reelFontDir:string|undefined
   const messages: string[] = []
   const progress=trackVideoOutput(totalDuration(active)/rate,onProgress)
   const log = ({ message }: { message: string }) => { messages.push(message); onLog?.(message) }
@@ -155,9 +160,19 @@ export async function renderVideo({ file, segments, captions, speed, preserveDim
       labels.push(`[v${index}][a${index}]`)
     })
     filters.push(`${labels.join('')}concat=n=${active.length}:v=1:a=1[vbase][aout]`)
-    const overlays = prepareCaptionOverlays(captionsForTimeline(captions, active, rate), totalDuration(active) / rate)
+    const mappedCaptions = captionsForTimeline(captions, active, rate)
+    const overlays = prepareCaptionOverlays(mappedCaptions, totalDuration(active) / rate)
     const captionFilters: string[] = []
-    if (overlays.length) {
+    if(overlays.length&&reelKaraokeAspect){
+      reelFontDir='reel-fonts-'+runId
+      await ffmpeg.createDir(reelFontDir)
+      const reelFont=reelFontDir+'/Manrope-Variable.ttf',sub='reel-captions-'+runId+'.ass'
+      captionFiles.push(reelFont,sub)
+      await ffmpeg.writeFile(reelFont,await fetchFile(new URL('fonts/Manrope-Variable.ttf',document.baseURI).toString()))
+      await ffmpeg.writeFile(sub,new TextEncoder().encode(reelCaptionAss(mappedCaptions,totalDuration(active)/rate,reelKaraokeAspect,reelKaraokeLook)))
+      captionFilters.push('ass='+sub+':fontsdir='+reelFontDir)
+    }else if (overlays.length) {
+
       await ffmpeg.writeFile(fontFile, await fetchFile(new URL('fonts/Manrope-Variable.ttf', document.baseURI).toString()))
       const encoder = new TextEncoder()
       for (const [index, caption] of overlays.entries()) {
@@ -195,6 +210,7 @@ export async function renderVideo({ file, segments, captions, speed, preserveDim
     ffmpeg.off('log', log)
     signal?.removeEventListener('abort',abort)
     if(!signal?.aborted)await Promise.all([input, output, fontFile, ...captionFiles].map((name) => ffmpeg.deleteFile(name).catch(() => undefined)))
+    if(reelFontDir)await ffmpeg.deleteDir(reelFontDir).catch(()=>undefined)
   }
 }
 
@@ -206,7 +222,7 @@ export function captionsForTimeline(captions: Caption[], segments: Segment[], sp
     const duration = segment.end - segment.start
     for (const caption of captions) {
       if (caption.timing !== 'source') {
-        if (!mapped.some((item) => item.id === caption.id)) mapped.push({ ...caption, start: caption.start / rate, end: caption.end / rate })
+        if (!mapped.some((item) => item.id === caption.id)) mapped.push({ ...caption, start: caption.start / rate, end: caption.end / rate, wordStarts:caption.wordStarts?.map(t=>t/rate) })
         continue
       }
       const overlapStart = Math.max(caption.start, segment.start)
@@ -216,6 +232,7 @@ export function captionsForTimeline(captions: Caption[], segments: Segment[], sp
         ...caption, id: `${caption.id}-${segment.id}`, timing: 'output',
         start: (outputCursor + overlapStart - segment.start) / rate,
         end: (outputCursor + overlapEnd - segment.start) / rate,
+        wordStarts:caption.wordStarts?.map(t=>(outputCursor+t-segment.start)/rate),
       })
     }
     outputCursor += duration

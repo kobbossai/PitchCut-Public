@@ -1,4 +1,4 @@
-import path from "path"
+import {fileURLToPath} from "node:url"
 import react from "@vitejs/plugin-react"
 import { defineConfig } from "vite"
 import { VitePWA } from 'vite-plugin-pwa'
@@ -9,7 +9,7 @@ export default defineConfig({
   worker: { format: 'es' },
   plugins: [react(), VitePWA({
     registerType: 'prompt',
-    includeAssets: ['fonts/Manrope-Variable.ttf', 'fonts/OFL.txt'],
+    includeAssets: ['fonts/Manrope-Variable.ttf', 'fonts/PitchCut-Title-800.ttf', 'fonts/OFL.txt'],
     manifest: {
       name: 'PitchCut Creator Studio',
       short_name: 'PitchCut',
@@ -36,7 +36,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": fileURLToPath(new URL("./src",import.meta.url)),
     },
   },
 });

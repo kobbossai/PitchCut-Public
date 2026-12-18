@@ -99,7 +99,14 @@ export async function transcribeMedia(
   signal?: AbortSignal,
 ): Promise<SpeechAnalysis> {
   onProgress(0.04, 'Extracting audio…')
-  const audio = await audioSamples(file)
+  return transcribeSamples(await audioSamples(file), onProgress, signal)
+}
+
+export async function transcribeSamples(
+  audio: Float32Array,
+  onProgress: (value: number, label: string) => void = () => undefined,
+  signal?: AbortSignal,
+): Promise<SpeechAnalysis> {
   if (signal?.aborted) throw new DOMException('Speech analysis cancelled.', 'AbortError')
   if (!audio.length) throw new Error('No audio was found in this clip.')
   onProgress(0.12, 'Starting the speech engine…')
@@ -137,6 +144,7 @@ export function makeCaptions(words: SpeechWord[]): Caption[] {
   return groupSpeechWords(words).map((items) => ({
     id: crypto.randomUUID(), text: speechCaptionText(items),
     start: items[0].start, end: items.at(-1)!.end, timing: 'source',
+    wordStarts: items.flatMap((word,i)=>i>0&&/^[,.!?;:]+$/.test(word.text)?[]:[word.start]),
   }))
 }
 

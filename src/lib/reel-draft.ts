@@ -1,6 +1,7 @@
 import type {SavedTransition} from './reel-transitions'
 import { openDB } from 'idb'
 import type {Caption} from './video'
+import type {ReelCaptionLook} from './reel-text-style'
 import type { DetachedAudio, ReelClipEdit, ReelFormat, ReelLayout, ReelMusic, ReelText } from './reel-edit'
 
 type ReelRef={id:string;sourceId:string;name:string;duration:number;width:number;height:number;edit?:ReelClipEdit}
@@ -8,7 +9,7 @@ type MusicRef=Omit<ReelMusic,'blob'>&{name:string;sourceId:string}
 export type ReelDraftData={
   main:(ReelRef&{blob:Blob})[];overlay:(ReelRef&{blob:Blob})|null;music:(MusicRef&{blob:Blob})|null
   extracted?:DetachedAudio[]
-  selected:string;format:ReelFormat;fade:boolean;joins?:Record<string,SavedTransition>;cutout:boolean;layout:ReelLayout; titles?:ReelText[]; captions?:Caption[]
+  selected:string;format:ReelFormat;fade:boolean;joins?:Record<string,SavedTransition>;cutout:boolean;layout:ReelLayout; titles?:ReelText[]; captions?:Caption[];captionLook?:ReelCaptionLook
 }
 type Saved=Omit<ReelDraftData,'main'|'overlay'|'music'|'extracted'>&{main:ReelRef[];overlay:ReelRef|null;music:MusicRef|null;extracted?:Omit<DetachedAudio,'blob'>[]}
 let connection:ReturnType<typeof openDB>|undefined

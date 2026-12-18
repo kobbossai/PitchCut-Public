@@ -1,4 +1,4 @@
-export const PUBLIC_VERSION='0.1.0'
+export const PUBLIC_VERSION='0.1.1'
 const version=/^\d{1,4}\.\d{1,4}\.\d{1,4}$/
 const parts=(s:string)=>s.split('.').map(Number)
 export async function checkPublicUpdate():Promise<string>{
@@ -14,3 +14,4 @@ export async function checkPublicUpdate():Promise<string>{
   return difference>=0&&latest[difference]>current[difference]?'A newer public version is available. Reload the current site or ask your self-host administrator for the update.':'PitchCut is up to date.'
  }catch{return 'No public update feed is available on this installation. Update from the source package or ask your self-host administrator.'}
 }
+

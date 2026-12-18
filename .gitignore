@@ -6,5 +6,6 @@ public/assets/*.wasm
 public/assets/*.tflite
 public/assets/*.js
 public/fonts/*.ttf
+!public/fonts/PitchCut-Title-800.ttf
 *.part
 .env*

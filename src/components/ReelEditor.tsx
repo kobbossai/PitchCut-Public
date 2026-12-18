@@ -1,4 +1,6 @@
 import ReelTransitionPicker from './ReelTransitionPicker'
+import {reelTextStyle,reelTextSizeMin,reelTextSizeMax,reelCaptionLook,reelTreatments,type ReelCaptionLook,type ReelTreatment} from '../lib/reel-text-style'
+import {spokenCaptionWords} from '../lib/reel-karaoke'
 import {normalizeTransition,type ReelTransition,type SavedTransition} from '../lib/reel-transitions'
 import {createBufferedPreview, withinBufferedPreviewLimit, withinExtendedPreviewBudget,type PreviewTrack, type PreviewOutput} from '../lib/reel-buffered-preview'
 import {createReelPreviewAudio} from '../lib/reel-preview-audio'
@@ -11,7 +13,7 @@ import SaveToPhotos from './SaveToPhotos'
 import {cleanOverlayMask,type CleanupBox} from '../lib/overlay-cleanup'
 import OverlayCutoutPreview from './OverlayCutoutPreview'
 import ReelTimeline, { timelineSpans, type ReelTrack } from './ReelTimeline'
-import { initialRepair, type ReelRepair, renderReel, reelExportGuard, reelExportPresets, type ReelExportPreset, type ReelRenderProgress, extractReelAudio, extractLongPreviewAudio, type DetachedAudio, overlayBox, overlayPosition, reelFormats, defaultClipEdit, type ReelClipEdit, type ReelFormat, type ReelLayout, type ReelMusic, type ReelText, type ReelMask, type ReelMedia } from '../lib/reel-edit'
+import { initialRepair, type ReelRepair, renderReel, mixReelCaptionAudio, reelExportGuard, reelExportPresets, type ReelExportPreset, type ReelRenderProgress, extractReelAudio, extractLongPreviewAudio, type DetachedAudio, overlayBox, overlayPosition, reelFormats, defaultClipEdit, type ReelClipEdit, type ReelFormat, type ReelLayout, type ReelMusic, type ReelText, type ReelMask, type ReelMedia } from '../lib/reel-edit'
 import { loadReelDraft, saveReelDraft, type ReelDraftData } from '../lib/reel-draft'
 import { renderVideo, type Caption } from '../lib/video'
 import type { FinishedVideo, SaveFinished } from '../lib/finished-videos'
@@ -60,6 +62,8 @@ export default function ReelEditor({onFinished,onBusy,onBack,blocked,visible,ope
   const selectedAudio=extracted.find(a=>a.id===audioSelection)??extracted[0]
   const detached=(id:string|undefined)=>!!id&&extracted.some(a=>a.fromClipId===id)
   const [titles,setTitles]=useState<ReelText[]>([]),[activeTitle,setActiveTitle]=useState(0)
+  const [captionLook,setCaptionLook]=useState<ReelCaptionLook>({})
+  const [colourTray,setColourTray]=useState<{index:number}|null>(null)
   const [track,setTrack]=useState<ReelTrack>('main'),[tool,setTool]=useState(''),[playing,setPlaying]=useState(false)
   const [showOutput,setShowOutput]=useState(false), [at,setAt]=useState(0)
   const mainInput=useRef<HTMLInputElement>(null), overlayInput=useRef<HTMLInputElement>(null),musicInput=useRef<HTMLInputElement>(null)
@@ -70,7 +74,7 @@ export default function ReelEditor({onFinished,onBusy,onBack,blocked,visible,ope
   const seekAfterMount=useRef<number|null>(null)
   const boundaryHandoff=useRef<string|null>(null)
   const [playhead,setPlayhead]=useState(0), [captions,setCaptions]=useState<Caption[]>([])
-  const [captioned,setCaptioned]=useState(false)
+  const [captioned,setCaptioned]=useState(false),[showDraftCaptions,setShowDraftCaptions]=useState(false)
   const outputVideo=useRef<HTMLVideoElement>(null), sourceVideo=useRef<HTMLVideoElement|null>(null)
   const [liveSlot,setLiveSlot]=useState(0)
   const previewSlots=useRef<(HTMLVideoElement|null)[]>([null,null])
@@ -95,6 +99,18 @@ export default function ReelEditor({onFinished,onBusy,onBack,blocked,visible,ope
   const resize=useRef<{x:number;y:number;size:number;width:number;height:number;cap:number;left:number;top:number}|null>(null)
   const drag=useRef<{x:number;y:number;left:number;top:number;dx:number;dy:number}|null>(null)
   const frame=useRef<HTMLDivElement>(null)
+  const [titleFrameHeight,setTitleFrameHeight]=useState(0)
+  const [centreGuides,setCentreGuides]=useState<{x:boolean;y:boolean}|null>(null)
+  const titleGesture=useRef<{element:HTMLElement;index:number;points:Map<number,{x:number;y:number}>;sx:number;sy:number;w:number;h:number;x:number;y:number;size:number;distance:number;pinched:boolean;dirty:boolean}|null>(null)
+  useLayoutEffect(()=>{
+    const element=frame.current
+    if(!element)return
+    const measure=()=>setTitleFrameHeight(element.clientHeight)
+    measure()
+    const observer=new ResizeObserver(measure)
+    observer.observe(element)
+    return ()=>observer.disconnect()
+  },[visible])
   const [w,h]=reelFormats[format]
   const active=main.find(x=>x.id===selected)||main[0]
   const selectedEdit=active ? active.edit??defaultClipEdit(active.duration) : null
@@ -180,7 +196,7 @@ export default function ReelEditor({onFinished,onBusy,onBack,blocked,visible,ope
   const emptyDraft=():ReelDraftData=>({main:[],overlay:null,music:null,extracted:[],selected:'',format:'9:16',fade:true,cutout:false,layout:initial,titles:[],captions:[]})
   const snapshot=():ReelDraftData=>{
     const strip=({id,sourceId,name,duration,width,height,edit,blob}:Asset)=>({id,sourceId,name,duration,width,height,edit,blob})
-    return {main:main.map(strip),overlay:overlay?strip(overlay):null,music,extracted,selected,format,fade,joins,cutout,layout,titles,captions}
+    return {main:main.map(strip),overlay:overlay?strip(overlay):null,music,extracted,selected,format,fade,joins,cutout,layout,titles,captions,captionLook}
   }
   const replaceDraft=(d:ReelDraftData)=>{
     stopPlayback()
@@ -194,7 +210,7 @@ export default function ReelEditor({onFinished,onBusy,onBack,blocked,visible,ope
     musicUrl.current=null
     const reopen=(c:ReelDraftData['main'][number]):Asset=>{const url=URL.createObjectURL(c.blob);urls.current.add(url);return {...c,url}}
     setMain(d.main.map(reopen));setOverlay(d.overlay?reopen(d.overlay):null);setMusic(d.music)
-    setTitles(d.titles??[]);setCaptions(d.captions??[]);setSelected(d.selected);setFormat(d.format);setFade(d.fade);setJoins(d.joins??{});setSelectedJoin(null);setCutout(d.cutout);setLayout(d.layout)
+    setTitles(d.titles??[]);setCaptions(d.captions??[]);setCaptionLook(d.captionLook??{});setSelected(d.selected);setFormat(d.format);setFade(d.fade);setJoins(d.joins??{});setSelectedJoin(null);setCutout(d.cutout);setLayout(d.layout)
     const saved=d.extracted??[], refs:Record<string,string>={}
     for(const audio of saved){if(!refs[audio.sourceId]){const url=URL.createObjectURL(audio.blob);urls.current.add(url);refs[audio.sourceId]=url}}
     setAudioUrls(refs);setExtracted(saved);setAudioSelection(saved[0]?.id??'')
@@ -224,7 +240,7 @@ export default function ReelEditor({onFinished,onBusy,onBack,blocked,visible,ope
     return ()=>{live=false;clearTimeout(timer)}
   // Save project data only; changing the save badge does not resave it.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[draftReady,main,overlay,music,extracted,selected,format,fade,joins,cutout,layout,titles,captions])
+  },[draftReady,main,overlay,music,extracted,selected,format,fade,joins,cutout,layout,titles,captions,captionLook])
   const [maskStage,setMaskStage]=useState<'reading'|'loading'|'processing'>('reading')
   const requestMask=useCallback((clip:Asset):Promise<ReelMask>=>{
     if(cached.current?.id===clip.id)return Promise.resolve(cached.current.mask)
@@ -338,10 +354,88 @@ export default function ReelEditor({onFinished,onBusy,onBack,blocked,visible,ope
   const newTitle=()=>{
     if(!main.length||titles.length>=8)return
     const start=Math.min(at,Math.max(0,total-.2))
-    stopPlayback();invalidate();setTitles(items=>[...items,{text:'',start,end:Math.min(total,start+3),position:'top'}])
+    stopPlayback();invalidate(true);setTitles(items=>[...items,{text:'',start,end:Math.min(total,start+3),position:'top',size:.052}])
     setActiveTitle(titles.length);setTrack('captions');setTool('text')
   }
-  const editTitle=(patch:Partial<ReelText>)=>{invalidate();setTitles(list=>list.map((x,i)=>i===activeTitle?{...x,...patch}:x))}
+  const patchTitle=(index:number,patch:Partial<ReelText>)=>setTitles(list=>list.map((x,i)=>i===index?{...x,...patch}:x))
+  const editTitle=(patch:Partial<ReelText>)=>{invalidate(true);patchTitle(activeTitle,patch)}
+  const titleDown=(e:PointerEvent<HTMLElement>,index:number)=>{
+    const caption=index===-1
+    if(disabled||playing||e.button!==0||(!caption&&!titles[index]))return
+    const point={x:e.clientX,y:e.clientY},g=titleGesture.current
+    if(g){
+      if(g.index!==index||e.pointerType!=='touch'||g.points.size!==1||g.points.has(e.pointerId))return
+      e.preventDefault();e.stopPropagation()
+      const first=g.points.values().next().value!
+      g.points.set(e.pointerId,point)
+      g.distance=Math.max(8,Math.hypot(first.x-point.x,first.y-point.y))
+      setCentreGuides(null)
+      g.size=(caption?reelCaptionLook(captionLook):reelTextStyle(titles[index])).size;g.pinched=true
+    }else{
+      const box=frame.current?.getBoundingClientRect()
+      if(!box||box.width<1||box.height<1)return
+      e.preventDefault();e.stopPropagation()
+      if(!caption)setActiveTitle(index)
+      setTrack('captions');setTool(caption?'caption-placement':'text')
+      const {x,y,size}=caption?reelCaptionLook(captionLook):reelTextStyle(titles[index])
+      titleGesture.current={element:e.currentTarget,index,points:new Map([[e.pointerId,point]]),sx:point.x,sy:point.y,w:box.width,h:box.height,x,y,size,distance:0,pinched:false,dirty:false}
+    }
+    ;(caption?frame.current:e.currentTarget)?.setPointerCapture(e.pointerId)
+  }
+  const titleMove=(e:PointerEvent<HTMLElement>)=>{
+    const g=titleGesture.current
+    if(!g?.points.has(e.pointerId))return
+    e.preventDefault();e.stopPropagation()
+    g.points.set(e.pointerId,{x:e.clientX,y:e.clientY})
+    const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n))
+    const changed=()=>{if(!g.dirty){g.dirty=true;invalidate(true)}}
+    const apply=(patch:{x?:number;y?:number;size?:number})=>g.index===-1?setCaptionLook(old=>({...old,...patch})):patchTitle(g.index,patch)
+    if(g.points.size===2){
+      const [a,b]=[...g.points.values()]
+      changed()
+      apply({size:clamp(g.size*Math.hypot(a.x-b.x,a.y-b.y)/g.distance,reelTextSizeMin,reelTextSizeMax)})
+    }else if(!g.pinched){
+      const dx=e.clientX-g.sx,dy=e.clientY-g.sy
+      if(Math.abs(dx)+Math.abs(dy)<1)return
+      changed()
+      const isCaption=g.index===-1
+      const rect=frame.current?.getBoundingClientRect()
+      const w=rect?.width||g.w,h=rect?.height||g.h
+      const halfH=g.element.getBoundingClientRect().height/(2*h)
+      const x=clamp(g.x+dx/g.w,isCaption?.10:.02,isCaption?.90:.98)
+      const y=clamp(g.y+dy/g.h,isCaption?.15:.01,isCaption?.98:.95)
+      // Text is anchored at the top; captions are anchored at the bottom.
+      const centreY=.5+(isCaption?halfH:-halfH)
+      const snapX=Math.abs(x-.5)*w<=6
+      const snapY=Math.abs(y-centreY)*h<=6
+      setCentreGuides(previous=>previous?.x===snapX&&previous?.y===snapY?previous:{x:snapX,y:snapY})
+      apply({x:snapX?.5:x,y:snapY?centreY:y})
+    }
+  }
+  const titleEnd=(e:PointerEvent<HTMLElement>)=>{
+    const g=titleGesture.current;if(!g?.points.delete(e.pointerId))return
+    if(!g.points.size){
+      titleGesture.current=null
+      setCentreGuides(null)
+      if(e.type==='pointerup'&&!g.dirty&&!g.pinched)setColourTray({index:g.index})
+    }
+  }
+  const captionStyle=reelCaptionLook(captionLook)
+  const editCaptionLook=(patch:Partial<ReelCaptionLook>)=>{setCaptionLook(v=>({...v,...patch}));if(!showOutput)invalidate(true)}
+  const trayTitle=colourTray&&colourTray.index>=0?titles[colourTray.index]:null
+  const trayCaption=colourTray?.index===-1
+  const trayLook=trayTitle?reelTextStyle(trayTitle):captionStyle
+  const trayColour=trayLook.color
+  const captionColourMixed=trayCaption&&captionStyle.color!==captionStyle.highlight
+  const setTrayColour=(color:string)=>{
+    if(trayCaption)editCaptionLook({color,highlight:color})
+    else if(trayTitle)editTitle({color})
+  }
+  const colourSwatches=[['White','#ffffff'],['Black','#000000'],['Yellow','#ffd700'],['Blue','#35a4ff'],['Pink','#ff62a5']] as const
+  const captionControls=()=> <div className="reel-caption-style-controls">
+    <label>Caption style<select disabled={disabled} value={captionStyle.look} onChange={e=>editCaptionLook({look:e.target.value as ReelTreatment})}>{reelTreatments.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
+    <label>Caption colour<input type="color" className="reel-title-colour" disabled={disabled} value={captionStyle.color} onChange={e=>editCaptionLook({color:e.target.value,highlight:e.target.value})}/></label>
+  </div>
   const remove=(item:Asset, isOverlay:boolean)=>{
     invalidate();URL.revokeObjectURL(item.url);urls.current.delete(item.url)
     if(isOverlay){setOverlay(null);cached.current=null}else setMain(v=>v.filter(x=>x.id!==item.id))
@@ -440,16 +534,50 @@ export default function ReelEditor({onFinished,onBusy,onBack,blocked,visible,ope
       if(ctrl.signal.aborted)throw new DOMException('Cancelled','AbortError')
       const audible=main.map(c=>detached(c.id)?{...c,edit:{...(c.edit??defaultClipEdit(c.duration)),volume:0}}:c)
       const finalLayout={...layout,opacity:overlayOpacity,...(detached(overlay?.id)?{overlayVolume:0}:{})}
-      const blob=await renderReel(audible,overlay,mask,format,fadePlan,finalLayout,setStatus,music,titles,extracted,quality,updateExport,ctrl.signal)
+      const blob=await renderReel(audible,overlay,mask,format,fadePlan,finalLayout,setStatus,music,titles,extracted,quality,updateExport,ctrl.signal,captions,captionLook)
       ctrl.signal.throwIfAborted()
       const name='PitchCut Reel '+new Date().toISOString().slice(0,19).replace(/[T:]/g,'-')+'.mp4'
       const saved=await onFinished(blob,name,'Reel Edit')
       setExportProgress({phase:'finishing',percent:100})
       await new Promise(resolve=>setTimeout(resolve,140))
       const url=URL.createObjectURL(blob);urls.current.add(url)
-      setRendered({url,name,saved,blob,preset:quality});setShowOutput(true)
+      setRendered({url,name,saved,blob,preset:quality});setCaptioned(captions.some(c=>c.text.trim()));setShowDraftCaptions(false);setShowOutput(true)
     }catch(e){setError(ctrl.signal.aborted?'Export cancelled. Your edit is unchanged.':e instanceof Error?e.message:'Could not make the Reel.')}
     finally{job.current=null;onBusy(false);setStatus('');setExportProgress(null)}
+  }
+  const openDraftCaptions=()=>{
+    if(disabled||!main.length)return
+    stopPlayback();setShowQuality(false);setError('')
+    if(rendered)setShowOutput(true)
+    else setShowDraftCaptions(true)
+  }
+  const addManualCaption=()=>{
+    const start=Math.max(0,Math.min(at,total-.1))
+    invalidate(true)
+    setCaptions(old=>[...old,{id:crypto.randomUUID(),text:'',start,end:Math.min(total,start+3),timing:'output'}])
+  }
+  const prepareDraftCaptions=async()=>{
+    if(job.current||blocked||reading||!main.length)return
+    if(bufferLoading.current){setError('Wait for the audio preview to finish preparing, then try again.');return}
+    const restriction=reelExportGuard(quality,main,overlay,mobileExport)
+    if(restriction){setError(restriction);return}
+    if(total>180){setError('Trim this Reel to three minutes or less for synced captions.');return}
+    stopPlayback()
+    const ctrl=new AbortController()
+    job.current=ctrl;onBusy(true);setError('');setStatus('Preparing caption audio.')
+    try{
+      const audible=main.map(c=>detached(c.id)?{...c,edit:{...(c.edit??defaultClipEdit(c.duration)),volume:0}}:c)
+      const finalLayout={...layout,...(detached(overlay?.id)?{overlayVolume:0}:{})}
+      const audio=await mixReelCaptionAudio(audible,overlay,format,fadePlan,finalLayout,()=>setStatus('Preparing caption audio.'),music,titles,extracted,quality,ctrl.signal)
+      ctrl.signal.throwIfAborted()
+      const {makeCaptions,transcribeSamples}=await import('../lib/analysis')
+      const data=await transcribeSamples(audio,(_pct,label)=>setStatus('Captions: '+label),ctrl.signal)
+      ctrl.signal.throwIfAborted()
+      const result=makeCaptions(data.words)
+      if(!result.length)throw new Error('No clear words were found in this Reel.')
+      setCaptions(result);setCaptioned(false)
+    }catch(e){setError(ctrl.signal.aborted?'Captions cancelled. Your edit is unchanged.':e instanceof Error?e.message:'Could not make captions.')}
+    finally{job.current=null;onBusy(false);setStatus('')}
   }
   const workOnCaptions=async(write:boolean)=>{
     if(job.current||blocked)return
@@ -469,7 +597,7 @@ export default function ReelEditor({onFinished,onBusy,onBack,blocked,visible,ope
         if(!result.length)throw new Error('No clear words were found in the finished audio.')
         setCaptions(result)
       }else{
-        const blob=await renderVideo({file,segments:[{id:'reel-full',enabled:true,start:0,end:duration}],captions,preserveDimensions:true,exportFps:reelExportPresets[rendered.preset].fps,signal:ctrl.signal,onProgress:(n,eta)=>setExportProgress({phase:'rendering',percent:Math.floor(n*100),etaSeconds:eta})})
+        const blob=await renderVideo({file,segments:[{id:'reel-full',enabled:true,start:0,end:duration}],captions,preserveDimensions:true,reelKaraokeAspect:w/h,reelKaraokeLook:captionLook,exportFps:reelExportPresets[rendered.preset].fps,signal:ctrl.signal,onProgress:(n,eta)=>setExportProgress({phase:'rendering',percent:Math.floor(n*100),etaSeconds:eta})})
         ctrl.signal.throwIfAborted();setExportProgress({phase:'finishing',percent:99})
         const name=rendered.name.replace(/\.mp4$/i,' with captions.mp4')
         const saved=await onFinished(blob,name,'Reel Edit')
@@ -544,6 +672,7 @@ export default function ReelEditor({onFinished,onBusy,onBack,blocked,visible,ope
   // eslint-disable-next-line react-hooks/exhaustive-deps
   },[cleanedSource,visible,draftReady,blocked,reading])
   const disabled=!!status||reading||blocked||!draftReady
+  const trayVisible=!playing&&!disabled&&(trayCaption?tool==='caption-placement':!!trayTitle&&tool==='text'&&colourTray?.index===activeTitle)
   const bufferedPreview=useRef<ReturnType<typeof createBufferedPreview>|null>(null)
   const bufferActive=useRef(false), bufferLoading=useRef(false), pendingPreview=useRef(0)
   const [previewOutput,setPreviewOutput]=useState<PreviewOutput>('direct')
@@ -647,10 +776,18 @@ export default function ReelEditor({onFinished,onBusy,onBack,blocked,visible,ope
       else{setSelected('');setAt(0);setPlayhead(0)}
     }
   }
+  const adjustCaptions=()=>{
+    const first=captions.find(c=>c.text.trim())
+    if(!first)return
+    stopPlayback()
+    setShowDraftCaptions(false);setShowOutput(false);setColourTray(null)
+    setTrack('captions');setTool('caption-placement')
+    seek(first.start+Math.min(.035,(first.end-first.start)/2))
+  }
   const chooseTrack=(next:ReelTrack)=>{
     if(disabled)return
     stopPlayback();setTrack(next);setTool(next==='overlay'&&overlay?'position':next==='music'&&music||next==='audio'&&selectedAudio?'volume':'')
-    if(next==='captions'){if(titles.length){setTool('text')}else if(rendered)setShowOutput(true);else {setTool('captions');setError('Export a preview first, then generate synced captions.')}}
+    if(next==='captions'){if(captions.some(c=>c.text.trim()))adjustCaptions();else if(titles.length)setTool('text');else openDraftCaptions()}
   }
   const addTrack=(next:ReelTrack)=>{
     if(disabled)return
@@ -1016,7 +1153,7 @@ export default function ReelEditor({onFinished,onBusy,onBack,blocked,visible,ope
       {directVideoPicker?nativeVideo('Add overlay',overlay?'Replace overlay':'Overlay',<Layers2 size={21}/>,true,overlayInput,false,disabled):knobs(overlay?'Replace overlay':'Overlay',<Layers2 size={21}/>,()=>addTrack('overlay'))}
       {knobs(music?'Replace music':'Music',<Music2 size={21}/>,()=>addTrack('music'))}
       {knobs('Text',<Captions size={21}/>,()=>{if(titles.length){stopPlayback();setTrack('captions');setTool('text')}else newTitle()},!main.length,tool==='text')}
-      {knobs('Captions',<Captions size={21}/>,()=>{stopPlayback();if(rendered)setShowOutput(true);else setError('Export a preview first, then generate synced captions.')},false,false)}
+      {knobs('Captions',<Captions size={21}/>,openDraftCaptions,!main.length,showDraftCaptions)}
       {knobs('New Reel',<Plus size={21}/>,()=>{if(!window.confirm('Start a new Reel? This clears the current Reel draft on this device. Your finished videos and original files stay untouched.'))return;stopPlayback();invalidate();for(const url of urls.current)URL.revokeObjectURL(url);urls.current.clear();musicUrl.current=null;cached.current=null;setMain([]);setOverlay(null);setMusic(null);setExtracted([]);setAudioSelection('');setAudioUrls({});setTitles([]);setActiveTitle(0);setTrackMusicUrl('');setSelected('');setFormat('9:16');setFade(true);setJoins({});setSelectedJoin(null);setLayout(initial);setCutout(false);setTrack('main');setTool('');setAt(0);setError('')},!main.length&&!overlay&&!music&&!extracted.length)}
   </>
   const overlayVisible=!!overlayTrack&&((!playing&&track==='overlay')||(at>=overlayTrack.start&&at<overlayTrack.start+overlayTrack.duration))
@@ -1066,7 +1203,9 @@ export default function ReelEditor({onFinished,onBusy,onBack,blocked,visible,ope
       </div>
     </header>
     <div className="reel-viewer">
-      <div className="reel-frame" ref={frame} style={{aspectRatio:w+'/'+h,'--reel-aspect':w/h} as CSSProperties}>
+      <div className="reel-preview-stage">
+      <div className="reel-frame" ref={frame} style={{aspectRatio:w+'/'+h,'--reel-aspect':w/h,touchAction:tool==='text'||tool==='caption-placement'?'none':undefined} as CSSProperties}
+        onPointerDown={e=>{if(titleGesture.current)titleDown(e,titleGesture.current.index)}} onPointerMove={titleMove} onPointerUp={titleEnd} onPointerCancel={titleEnd} onLostPointerCapture={titleEnd}>
         {active?[0,1].map(slot=>{
           const front=slot===liveSlot,clip=front?active:standby,edit=front?selectedEdit:standbyEdit
           return <video key={slot} ref={el=>{previewSlots.current[slot]=el}} className={front?'reel-main-video':'reel-standby-video'}
@@ -1102,14 +1241,54 @@ export default function ReelEditor({onFinished,onBusy,onBack,blocked,visible,ope
           {track==='overlay'&&!cleaning&&<button type="button" className="reel-overlay-resize" aria-label="Resize overlay" disabled={disabled} onPointerDown={startResize} onPointerMove={moveResize} onLostPointerCapture={()=>{resize.current=null}} onKeyDown={e=>{if(['ArrowLeft','ArrowDown','ArrowRight','ArrowUp'].includes(e.key)){e.preventDefault();update({size:Math.max(.15,Math.min(1,layout.size+(['ArrowRight','ArrowUp'].includes(e.key)?.025:-.025)))})}}}><Crop size={14}/></button>}
         </div>}
         {tool==='repair'&&repair&&<span aria-hidden="true" style={{position:'absolute',zIndex:6,pointerEvents:'none',left:Math.max(.006,Math.min(1-repair.width-.006,repair.x-repair.width/2))*100+'%',top:Math.max(.006,Math.min(1-repair.height-.006,repair.y-repair.height/2))*100+'%',width:repair.width*100+'%',height:repair.height*100+'%',border:'2px solid #54f6bb',boxSizing:'border-box'}}/>}
-        {titles.filter(t=>t.text.trim()&&at>=t.start&&at<=t.end).map((t,i)=><span key={i} className={'reel-title-overlay '+t.position}>{t.text}</span>)}
+        {titles.map((t,index)=>{
+          if(!t.text.trim()||at<t.start||at>t.end)return null
+          const s=reelTextStyle(t), selected=tool==='text'&&index===activeTitle, editable=!playing&&!disabled
+          const style:CSSProperties={left:s.x*100+'%',top:s.y*100+'%',right:'auto',color:s.color,fontSize:titleFrameHeight?Math.max(1,s.size*titleFrameHeight):undefined,...{'--reel-letter-edge':s.edgeColor}}
+          return <div key={index} className={'reel-title-overlay reel-title-direct treatment-'+s.look+(editable?' editable':'')+(selected&&editable?' selected':'')} style={style}
+            onPointerDown={e=>titleDown(e,index)} onPointerMove={titleMove} onPointerUp={titleEnd} onPointerCancel={titleEnd} onLostPointerCapture={titleEnd}>
+            <button type="button" className="reel-title-face" disabled={!editable} aria-label={'Move text: '+t.text}
+              onClick={e=>{if(e.detail===0){setActiveTitle(index);setTrack('captions');setTool('text');setColourTray({index})}}}
+              onKeyDown={e=>{const delta={ArrowLeft:[-.015,0],ArrowRight:[.015,0],ArrowUp:[0,-.015],ArrowDown:[0,.015]}[e.key];if(!delta)return;e.preventDefault();invalidate(true);patchTitle(index,{x:Math.max(.02,Math.min(.98,s.x+delta[0])),y:Math.max(.01,Math.min(.95,s.y+delta[1]))})}}>{t.text}</button>
+          </div>
+        })}
+        {captions.filter(c=>c.text.trim()&&at>=c.start&&at<c.end).slice(0,1).map(c=>{
+          const words=spokenCaptionWords(c)
+          const editable=!disabled&&!playing&&!cleaning&&tool!=='repair'
+          return <div className={'reel-live-caption reel-caption-direct treatment-'+captionStyle.look+(editable?' editable':'')+(editable&&tool==='caption-placement'?' selected':'')} key={c.id}
+            aria-label={editable?'Move captions: '+c.text:c.text} tabIndex={editable?0:undefined}
+            style={{left:captionStyle.x*100+'%',bottom:(1-captionStyle.y)*100+'%',maxWidth:Math.min(.90,2*(Math.min(captionStyle.x,1-captionStyle.x)-.02))*100+'%',fontSize:titleFrameHeight?titleFrameHeight*captionStyle.size:undefined,color:captionStyle.color,'--caption-highlight':captionStyle.highlight,'--reel-letter-edge':captionStyle.edgeColor} as CSSProperties}
+            onPointerDown={e=>{if(editable)titleDown(e,-1)}} onFocus={()=>{if(editable){setTrack('captions');setTool('caption-placement')}}}
+            onKeyDown={e=>{if(editable&&(e.key==='Enter'||e.key===' ')){e.preventDefault();setColourTray({index:-1});return}const delta={ArrowLeft:[-.015,0],ArrowRight:[.015,0],ArrowUp:[0,-.015],ArrowDown:[0,.015]}[e.key];if(!editable||!delta)return;e.preventDefault();const next=reelCaptionLook({...captionStyle,x:captionStyle.x+delta[0],y:captionStyle.y+delta[1]});editCaptionLook({x:next.x,y:next.y})}}>
+            {words?words.map(({word,start},i)=><span key={i} className={at>=start?'said':undefined}>{word}{i<words.length-1?' ':''}</span>):c.text}
+          </div>
+        })}
+        {centreGuides&&<div className="reel-centre-guides" aria-hidden="true">
+          <i className="reel-centre-axis vertical" data-aligned={centreGuides.x}/>
+          <i className="reel-centre-axis horizontal" data-aligned={centreGuides.y}/>
+        </div>}
         {trackMusicUrl&&music&&<audio ref={musicAudio} src={trackMusicUrl} preload="metadata"/>}
         {extracted.map(a=><audio key={a.id} ref={el=>{if(el)audioEls.current[a.id]=el;else delete audioEls.current[a.id]}} src={audioUrls[a.sourceId]} preload="metadata"/>)}
       </div>
+      {tool==='text'&&titles[activeTitle]&&!playing&&<label className="reel-title-side-size" aria-label="Text size"><span aria-hidden="true">A+</span><input aria-label="Text size slider" type="range" min={reelTextSizeMin} max={reelTextSizeMax} step={.002} value={reelTextStyle(titles[activeTitle]).size} disabled={disabled} onChange={e=>editTitle({size:Number(e.target.value)})}/><span aria-hidden="true">A-</span></label>}
+      {tool==='caption-placement'&&captions.some(c=>c.text.trim())&&!playing&&<label className="reel-title-side-size" aria-label="Caption size"><span aria-hidden="true">A+</span><input aria-label="Caption size slider" type="range" min={reelTextSizeMin} max={reelTextSizeMax} step={.002} value={captionStyle.size} disabled={disabled} onChange={e=>editCaptionLook({size:Number(e.target.value)})}/><span aria-hidden="true">A-</span></label>}
+      </div>
+      <div className="reel-viewer-dock">
+      
+      {trayVisible&&colourTray&&<section className="reel-colour-tray" aria-label={trayCaption?'Caption colours':'Text colours'}>
+        <div className="reel-colour-tray-head">
+          <strong>{trayCaption?'Caption colour':'Text colour'}</strong>
+          <select aria-label={trayCaption?'Caption style':'Text style'} value={trayLook.look} onChange={e=>{const look=e.target.value as ReelTreatment;if(trayCaption)editCaptionLook({look});else editTitle({look})}}>{reelTreatments.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select>
+          {trayLook.look!=='plain'&&<label className="reel-colour-edge">{trayLook.look==='box'?'Box':'Outline'}<input type="color" aria-label={trayLook.look==='box'?'Box colour':'Outline colour'} value={trayLook.edgeColor} onChange={e=>{const paint=trayLook.look==='box'?{boxColor:e.target.value}:{outlineColor:e.target.value};if(trayCaption)editCaptionLook(paint);else editTitle(paint)}}/></label>}
+          <button type="button" className="reel-colour-done"  aria-label="Close colour tray" onClick={()=>setColourTray(null)}><Check size={17}/></button>
+        </div>
+        <div className="reel-colour-swatches">{colourSwatches.map(([name,color])=><button key={color} type="button" aria-label={name} aria-pressed={!captionColourMixed&&trayColour===color} onClick={()=>setTrayColour(color)} style={{'--swatch':color} as CSSProperties}/>)}<label className="reel-colour-custom">Custom<input type="color" aria-label={trayCaption?'Custom caption colour':'Text colour'} value={trayColour} onChange={e=>setTrayColour(e.target.value)}/></label></div>
+      </section>}
       <div className="reel-transport">
         <button type="button" className="reel-icon" aria-label="Jump to start" disabled={disabled||!main.length} onClick={()=>{stopPlayback();seek(0)}}><SkipBack size={18}/></button>
         <button type="button" className="reel-icon reel-play" aria-label={playing?'Pause':'Play'} disabled={disabled||!main.length} onClick={()=>togglePlay()}>{playing?<Pause size={23}/>:<Play size={23}/>}</button>
         <button type="button" className="reel-icon reel-ratio" aria-label="Aspect ratio" disabled={disabled} onClick={mode('canvas','main')}>{format}</button>
+      </div>
       </div>
       {needsBufferPreview&&(regularRecovery||overlay&&mixCanStart(mixTracks()))&&<div className="reel-audio-recovery"><button type="button" disabled={disabled} onClick={()=>regularRecovery?togglePlay(false,true):togglePlay(true)}>{regularRecovery?'Use regular preview':previewOutput==='direct'?'No sound? Switch preview audio':'Use regular preview audio'}</button></div>}
       {reading?<p className="reel-inline" role="status">Reading your media…</p>:status?<div className="reel-inline" role="status"><span>{status==='Preparing overlay cutout.'?(maskStage==='loading'?'Cutout: loading the engine...':maskStage==='processing'&&maskProgress!==null?'Cutout: '+maskProgress+'%':'Cutout: reading the overlay...'):status}</span>{(/cutout|Removing|^Captions:|Preparing caption audio/.test(status))&&<button type="button" onClick={()=>job.current?.abort()}>Cancel</button>}</div>:error?<div className="reel-inline reel-error" role="alert">{error}<button type="button" aria-label="Dismiss error" onClick={()=>setError('')}><X size={16}/></button></div>:notice?<div className="reel-inline" role="status">{notice}</div>:overlay&&cutout&&maskError?<div className="reel-inline reel-error" role="status"><span>{maskError} The overlay is unchanged in the preview.</span><button type="button" onClick={()=>setMaskAttempt(v=>v+1)}>Retry cutout</button></div>:overlay&&cutout&&maskProgress!==null?<div className="reel-inline" role="status"><span>{maskStage==='reading'?'Cutout: reading the overlay...':maskStage==='loading'?'Cutout: loading the engine...':'Cutout: '+maskProgress+'%'}</span><button type="button" onClick={()=>{invalidate();setCutout(false)}}>Cancel cutout</button></div>:overlay&&liveMask&&track==='overlay'?<p className="reel-preview-note">{cleaning?'Draw around the leftover background.':overlayOpacity<1?'Background removed. Person opacity is '+Math.round(overlayOpacity*100)+'%.':'Background removed. Drag to move; use the corner to resize.'}</p>:null}
@@ -1128,7 +1307,7 @@ export default function ReelEditor({onFinished,onBusy,onBack,blocked,visible,ope
       onSelect={(value:ReelTransition)=>{invalidate();const k=joinKey(main[selectedJoin-1],main[selectedJoin]);setJoins(old=>({...old,[k]:value}))}}
       onApplyAll={()=>{invalidate();const value=normalizeTransition(fadePlan[selectedJoin-1]);setFade(value!=='none');
         setJoins(value==='none'||value==='fade'?{}:Object.fromEntries(main.slice(1).map((clip,i)=>[joinKey(main[i],clip),value])))}}/>}
-    {tool&&tool!=='captions'&&<section className={editingOverlay?"reel-tool-sheet reel-overlay-sheet":"reel-tool-sheet"} aria-label="Selected tool">
+    {tool&&tool!=='captions'&&tool!=='caption-placement'&&<section className={editingOverlay?"reel-tool-sheet reel-overlay-sheet":"reel-tool-sheet"} aria-label="Selected tool">
       <header><strong>{tool==='canvas'?'Aspect ratio':tool==='crop'?'Crop & fit':tool==='trim'?'Trim':tool==='position'?'Overlay position':tool==='volume'?'Volume':tool==='speed'?'Speed':tool==='opacity'?'Opacity':tool==='mask'?'Mask':tool==='text'?'Text':tool==='adjust'?'Adjust':tool==='repair'?'Remove spot':tool==='motion'?'Overlay keyframes':'Transitions'}</strong><button type="button" className="reel-icon" aria-label="Done editing tool" onClick={()=>setTool('')}><Check size={19}/></button></header>
       {tool==='canvas'&&<label>Canvas <select value={format} disabled={disabled} onChange={e=>{invalidate();setFormat(e.target.value as ReelFormat)}}><option>9:16</option><option>4:5</option><option>1:1</option><option>16:9</option></select></label>}
       {tool==='crop'&&selectedEdit&&<>
@@ -1203,10 +1382,13 @@ export default function ReelEditor({onFinished,onBusy,onBack,blocked,visible,ope
         {titles.length>0&&<label>Title<select value={activeTitle} onChange={e=>setActiveTitle(Number(e.target.value))}>{titles.map((t,i)=><option key={i} value={i}>{t.text.slice(0,18)||'Text '+(i+1)}</option>)}</select></label>}
         {titles[activeTitle]&&<>
           <label>Text on video<input className="reel-text-entry" value={titles[activeTitle].text} maxLength={100} onChange={e=>editTitle({text:e.target.value})}/></label>
+          <button type="button" className="button secondary" onClick={()=>setColourTray({index:activeTitle})}>Colour &amp; style</button>
+          <details className="reel-text-timing"><summary>Timing &amp; position</summary>
           {trimNumber('Text starts',titles[activeTitle].start,0,Math.max(0,titles[activeTitle].end-.1),start=>editTitle({start}))}
           {trimNumber('Text ends',titles[activeTitle].end,titles[activeTitle].start+.1,total,end=>editTitle({end}))}
-          <label>Text position<select value={titles[activeTitle].position} onChange={e=>editTitle({position:e.target.value as ReelText['position']})}><option value="top">Top</option><option value="middle">Middle</option><option value="bottom">Bottom</option></select></label>
-          <button className="button secondary" type="button" onClick={()=>{invalidate();setTitles(v=>v.filter((_,i)=>i!==activeTitle));setActiveTitle(0)}}>Delete text</button>
+          <label>Text position<select value={titles[activeTitle].x!==undefined||titles[activeTitle].y!==undefined?'custom':titles[activeTitle].position} onChange={e=>{if(e.target.value!=='custom')editTitle({position:e.target.value as ReelText['position'],x:undefined,y:undefined})}}><option value="custom" disabled>Custom</option><option value="top">Top</option><option value="middle">Middle</option><option value="bottom">Bottom</option></select></label>
+          </details>
+          <button className="button secondary" type="button" onClick={()=>{invalidate(true);setTitles(v=>v.filter((_,i)=>i!==activeTitle));setActiveTitle(0);setColourTray(null)}}>Delete text</button>
         </>}
         <button className="button secondary" disabled={disabled||!main.length||titles.length>=8} type="button" onClick={newTitle}>Add text layer</button>
       </>}
@@ -1294,6 +1476,17 @@ export default function ReelEditor({onFinished,onBusy,onBack,blocked,visible,ope
       const eta=exportProgress.etaSeconds
       return <VideoTransfer layout="bar" label={label} percent={percent} eta={eta} progressLabel="Rendering progress" onCancel={exportProgress.phase==='finishing'?undefined:()=>job.current?.abort()}/>
     })()}
+    {showDraftCaptions&&!rendered&&<div className="reel-output-backdrop"><section className="reel-output" aria-labelledby="reel-draft-captions-heading">
+      <header><div><p className="reel-output-kicker">BEFORE EXPORT</p><h2 id="reel-draft-captions-heading">Synced captions</h2></div><button type="button" aria-label="Back to edit" className="reel-icon" disabled={disabled} onClick={()=>setShowDraftCaptions(false)}><X size={22}/></button></header>
+      <p>Generate captions from your Reel’s audio. Check the text, then export once with captions.</p>
+      {captionControls()}
+      {status&&<p role="status">{status}</p>}{error&&<p role="alert">{error}</p>}
+      {/^Captions:|Preparing caption audio/.test(status)&&<button type="button" onClick={()=>job.current?.abort()}>Cancel captions</button>}
+      <button type="button" className="button secondary" disabled={disabled} onClick={()=>void prepareDraftCaptions()}>Generate synced captions (optional local speech model)</button><button type="button" className="button secondary" disabled={disabled} onClick={addManualCaption}>Add caption manually</button>
+      {captions.length>0&&<div className="reel-captions">{captions.map((cap,i)=><label key={cap.id}>Caption {i+1} · {cap.start.toFixed(1)}s<input value={cap.text} disabled={disabled} onChange={e=>{const text=e.target.value;setCaptions(list=>list.map(x=>x.id===cap.id?{...x,text}:x))}}/></label>)}
+      <button type="button" className="button secondary" disabled={disabled||!captions.some(c=>c.text.trim())} onClick={adjustCaptions}>Move or resize captions</button>
+      <button type="button" className="button primary" disabled={disabled||!captions.some(c=>c.text.trim())} onClick={()=>{setShowDraftCaptions(false);void render()}}>Export with captions</button></div>}
+    </section></div>}
     {rendered&&showOutput&&<div className="reel-output-backdrop"><section className="reel-output" aria-labelledby="reel-output-heading">
       <header><div><p className="reel-output-kicker">EXPORT COMPLETE</p><h2 id="reel-output-heading">Finished video</h2></div><button type="button" className="reel-icon" aria-label="Back to edit" disabled={disabled} onClick={()=>setShowOutput(false)}><X size={22}/></button></header>
       <div className="reel-output-screen"><video ref={outputVideo} src={rendered.url} controls playsInline/></div>
@@ -1306,8 +1499,10 @@ export default function ReelEditor({onFinished,onBusy,onBack,blocked,visible,ope
       <button type="button" className="button secondary" disabled={disabled} onClick={()=>void finishAndClear()}><Check size={17}/>Done &amp; clear editor</button>
       <p>Saves the editable Reel to Library. Your original clips stay untouched.</p></div>
       <div className="reel-output-caption-tools">
+      {captions.some(c=>c.text.trim())&&<button type="button" className="button secondary" disabled={disabled} onClick={adjustCaptions}>Move or resize captions in editor</button>}
+      {captions.length===0&&<button type="button" className="button secondary" disabled={disabled} onClick={()=>{addManualCaption();setShowOutput(false);setShowDraftCaptions(true)}}>Add caption manually</button>}
       {/^Captions:|Preparing caption audio/.test(status)&&<button type="button" onClick={()=>job.current?.abort()}>Cancel captions</button>}
-      {!captioned&&<><button type="button" className="button secondary" disabled={disabled} onClick={()=>void workOnCaptions(false)}>Generate synced captions</button>
+      {!captioned&&<>{captionControls()}<button type="button" className="button secondary" disabled={disabled} onClick={()=>void workOnCaptions(false)}>Generate synced captions</button>
       {captions.length>0&&<div className="reel-captions">{captions.map((cap,i)=><label key={cap.id}>Caption {i+1} · {cap.start.toFixed(1)}s<input value={cap.text} disabled={disabled} onChange={e=>{const text=e.target.value;setCaptions(list=>list.map(x=>x.id===cap.id?{...x,text}:x))}}/></label>)}<button type="button" className="button secondary" disabled={disabled} onClick={()=>void workOnCaptions(true)}>Make MP4 with captions</button></div>}</>}
       </div>
       <p className="reel-output-quality">{reelExportPresets[rendered.preset].label} · No watermark added.</p>

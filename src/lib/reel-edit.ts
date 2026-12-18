@@ -1,8 +1,10 @@
+import {reelTextStyle,type ReelTextStyle,type ReelCaptionLook} from './reel-text-style'
+import {reelCaptionAss} from './reel-karaoke'
 import {exportTransition,overlap30,transitionAt,type ReelFadePlan} from './reel-transitions'
 import { fetchFile } from '@ffmpeg/util'
 import { FFFSType } from '@ffmpeg/ffmpeg'
-import { getEngine, stopVideoEngine } from './video'
-import { captionOverlayFilter } from './export-rules'
+import { getEngine, stopVideoEngine, type Caption } from './video'
+import { captionOverlayFilter, prepareCaptionOverlays } from './export-rules'
 
 export type ReelMedia = { blob: Blob; duration: number; width: number; height: number; edit?: ReelClipEdit }
 
@@ -20,7 +22,7 @@ export function repairFilter(box:ReelRepair|undefined, width:number,height:numbe
 export const defaultClipEdit=(duration:number):ReelClipEdit=>({from:0,to:duration,speed:1,volume:1,angle:0,reverse:false,fill:false})
 export const editedLength=(item:ReelMedia)=>{const e=item.edit??defaultClipEdit(item.duration);return e.freeze??((e.to-e.from)/e.speed)}
 
-export type ReelMask = { bytes: Uint8Array<ArrayBuffer>; width: number; height: number; fps: number }
+export type ReelMask = { bytes: Uint8Array<ArrayBuffer>; width: number; height: number; fps: number; ready?: Uint8Array }
 export type ReelShape = 'none' | 'rectangle' | 'oval'
 export type ReelLayout = { x: number; y: number; size: number; start: number; mainVolume: number; overlayVolume?: number; overlayFrom?:number; overlayTo?:number; opacity?:number; cutoutOpacity?:number; shape?:ReelShape; overlayDenoise?:boolean; motion?:ReelPoint[] }
 export type ReelPoint = { t:number;x:number;y:number }
@@ -87,7 +89,7 @@ export async function extractLongPreviewAudio(blob:Blob):Promise<Blob|null>{
     await ff.deleteFile(out).catch(()=>undefined)
   }
 }
-export type ReelText={text:string;start:number;end:number;position:'top'|'middle'|'bottom'}
+export type ReelText={text:string;start:number;end:number;position:'top'|'middle'|'bottom'} & ReelTextStyle
 export type ReelFormat = '9:16' | '4:5' | '1:1' | '16:9'
 export const reelFormats: Record<ReelFormat, [number, number]> = { '9:16': [720, 1280], '4:5': [720, 900], '1:1': [720, 720], '16:9': [1280, 720] }
 export const reelExportPresets = {
@@ -141,7 +143,7 @@ function alphaForOverlay(mask: ReelMask | null, layout: ReelLayout): ReelMask | 
   return { bytes, width, height, fps }
 }
 export type ReelRenderProgress = { phase:'preparing'|'rendering'|'finishing'; percent?:number; etaSeconds?:number }
-export async function renderReel(main: ReelMedia[], overlay: ReelMedia | null, mask: ReelMask | null, format: ReelFormat, fades: ReelFadePlan, layout: ReelLayout, status: (s:string)=>void, music:ReelMusic|null=null, titles:ReelText[] = [], extracted:DetachedAudio[] = [], preset:ReelExportPreset = '1080-30', progress?: (event:ReelRenderProgress)=>void, signal?:AbortSignal) {
+async function runReel(main: ReelMedia[], overlay: ReelMedia | null, mask: ReelMask | null, format: ReelFormat, fades: ReelFadePlan, layout: ReelLayout, status: (s:string)=>void, music:ReelMusic|null=null, titles:ReelText[] = [], extracted:DetachedAudio[] = [], preset:ReelExportPreset = '1080-30', progress?: (event:ReelRenderProgress)=>void, signal?:AbortSignal, captions:ReadonlyArray<Caption>=[], audioOnly=false,captionLook?:ReelCaptionLook) {
   if (!main.length || main.length > 10) throw new Error('Add 1 to 10 main clips.')
   const [previewW,previewH] = reelFormats[format]
   const guard=reelExportGuard(preset,main,overlay,false)
@@ -177,9 +179,10 @@ export async function renderReel(main: ReelMedia[], overlay: ReelMedia | null, m
   signal?.addEventListener('abort',cancel,{once:true})
   const key = 'reel-'+crypto.randomUUID()
   const files = new Set<string>()
+  let captionFontsDir:string|undefined
   const own = (s:string) => { const n = key+'-'+s; files.add(n); return n }
   const normalized: { path:string; duration:number; audio:boolean }[] = []
-  let directMain:{args:string[];filters:string[]}|null=null
+  let directMain:{args:string[];filters:string[]}|null=audioOnly?{args:[],filters:[]}:null
   // Bounded two-clip cuts only. Keep the original single clip path and
   // preserve the established preparation path for every advanced project.
   const directTwo=main.length===2&&preset==='1080-30'&&format==='9:16'&&
@@ -245,6 +248,31 @@ export async function renderReel(main: ReelMedia[], overlay: ReelMedia | null, m
       const hold=e.freeze?sec(e.freeze):'0.2'
       const vf='trim='+bounds+',setpts=(PTS-STARTPTS)/'+e.speed+','+rotate+(e.mirror?'hflip,':'')+scale+zoomFilter+',setsar=1,fps='+fps+',format=yuv420p,'+stabilizer+repairFilter(e.repair,width,height)+look+still+(e.reverse&&!e.freeze?'reverse,':'')+'tpad=stop_mode=clone:stop_duration='+hold+',trim=duration='+sec(d)+',setpts=PTS-STARTPTS'
       const af=(audio?'atrim='+bounds+',asetpts=PTS-STARTPTS,'+(e.reverse?'areverse,':'')+(e.denoise?'afftdn=nr=14:nf=-28,':'')+'atempo='+e.speed+',volume='+e.volume+',':'')+'aresample=48000,aformat=channel_layouts=stereo,apad'
+      if(audioOnly){
+        const direct=directMain!
+        const stream=direct.args.filter(arg=>arg==='-i').length
+        const directAudio=directTwo||(main.length===1&&!e.freeze&&!e.reverse&&!e.stabilize)
+        if(directAudio){
+          direct.args.push(...(audio?['-i',input.file]:['-f','lavfi','-i','anullsrc=r=48000:cl=stereo']))
+          direct.filters.push('['+stream+':a:0]'+af+',atrim=duration='+sec(d)+',asetpts=PTS-STARTPTS[a'+i+']')
+        }else{
+          // The visual path prepares this clip's AAC alongside each H.264
+          // intermediate. Match that audio normalization without encoding video.
+          const prepared=own('caption-audio-'+i+'.m4a')
+          await run(['-i',input.file,...(audio?[]:['-f','lavfi','-i','anullsrc=r=48000:cl=stereo']),
+            '-map',audio?'0:a:0':'1:a:0','-vn','-af',af,'-t',sec(d),'-c:a','aac','-b:a','192k',prepared],
+            'Could not prepare Reel audio track '+(i+1)+'.',d,'preparing',low,high)
+          direct.args.push('-i',prepared)
+          direct.filters.push('['+stream+':a:0]asetpts=PTS-STARTPTS[a'+i+']')
+        }
+        // The direct audio mix still opens the original input at final execution.
+        // Keep it until the job cleanup, just like the direct video export.
+        if(!directAudio||!audio){
+          await ff.deleteFile(input.file).catch(()=>undefined);files.delete(input.file)
+        }
+        normalized.push({path:input.file,duration:d,audio})
+        continue
+      }
       if(main.length===1&&!e.freeze&&!e.reverse&&!e.stabilize){
         // Avoid lossy H.264/AAC normalization on the ordinary single-clip
         // path. Complex and multi-clip projects keep their existing pipeline.
@@ -281,21 +309,24 @@ export async function renderReel(main: ReelMedia[], overlay: ReelMedia | null, m
       const n=normalized[i].duration, kind=transitionAt(fades,i-1), frames=overlap30(kind,normalized[i-1].duration,n)*(fps/30)
       if(kind!=='none' && frames>0) {
         const overlap=frames/fps
-        f.push('['+v+'][v'+i+']xfade=transition='+exportTransition(kind)+':duration='+sec(overlap)+':offset='+sec(d-overlap)+'[vf'+i+']','['+a+'][a'+i+']acrossfade=d='+sec(overlap)+'[af'+i+']')
+        if(!audioOnly)f.push('['+v+'][v'+i+']xfade=transition='+exportTransition(kind)+':duration='+sec(overlap)+':offset='+sec(d-overlap)+'[vf'+i+']')
+        f.push('['+a+'][a'+i+']acrossfade=d='+sec(overlap)+'[af'+i+']')
         d+=n-overlap
       } else {
-        f.push('['+v+']['+a+'][v'+i+'][a'+i+']concat=n=2:v=1:a=1[vc'+i+'][af'+i+']',
+        if(audioOnly)f.push('['+a+'][a'+i+']concat=n=2:v=0:a=1[af'+i+']')
+        else f.push('['+v+']['+a+'][v'+i+'][a'+i+']concat=n=2:v=1:a=1[vc'+i+'][af'+i+']',
           '[vc'+i+']fps='+fps+',format=yuv420p,settb=1/'+fps+',setpts=PTS-STARTPTS[vf'+i+']')
         d+=n
       }
       v='vf'+i;a='af'+i
     }
-    const alpha = overlay ? alphaForOverlay(mask,layout) : null
+    const alpha = !audioOnly && overlay ? alphaForOverlay(mask,layout) : null
     if(overlay) {
       const i=nextInput(), input=await writeMedia(overlay,i)
       args.push('-i',input.file)
       const at=Math.max(0, Math.min(layout.start,d-1/fps)), from=layout.overlayFrom??0, length=Math.min((layout.overlayTo??overlay.duration)-from,d-at)
       const trim='start='+sec(from)+':end='+sec(from+length)
+      if(!audioOnly){
       const b=overlayBox(width,height,overlay.width/overlay.height,layout)
       const fit='scale='+b.w+':'+b.h+':flags=bicubic,setsar=1'
       if(alpha){
@@ -312,6 +343,7 @@ export async function renderReel(main: ReelMedia[], overlay: ReelMedia | null, m
       const y=layout.motion?.length?motionExpression(layout,'y',height-b.h,at):b.y
       f.push('['+v+'][ov]overlay=x='+x+':y='+y+':eof_action=pass:repeatlast=0:enable=between(t\\,'+sec(at)+'\\,'+sec(at+length)+')[mixedv]')
       v='mixedv'
+      }
       if(input.audio){
         f.push('['+a+']volume='+layout.mainVolume+'[mixa]','['+i+':a]aresample=48000,aformat=channel_layouts=stereo,atrim='+trim+',asetpts=PTS-STARTPTS,'+(layout.overlayDenoise?'afftdn=nr=14:nf=-28,':'')+'adelay='+Math.round(at*1000)+':all=1,volume='+(layout.overlayVolume??1)+'[ova]','[mixa][ova]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95:level=0[mixeda]')
         a='mixeda'
@@ -344,16 +376,47 @@ export async function renderReel(main: ReelMedia[], overlay: ReelMedia | null, m
       f.push('['+a+']'+tracks.join('')+'amix=inputs='+(1+tracks.length)+':duration=first:normalize=0,alimiter=limit=0.95:level=0[amixout]')
       a='amixout'
     }
+    if(audioOnly){
+      const out=own('caption.f32')
+      status('Mixing caption audio…')
+      await run([...args,'-filter_complex',f.join(';'),'-map','['+a+']','-vn','-t',sec(d),'-ac','1','-ar','16000','-c:a','pcm_f32le','-f','f32le',out],
+        'Could not prepare Reel audio for captions.',d,'preparing',56,97)
+      const bytes=await ff.readFile(out)
+      if(typeof bytes==='string'||!bytes.byteLength||bytes.byteLength%4)throw new Error('No usable caption audio was created.')
+      const copy=new Uint8Array(bytes.byteLength)
+      copy.set(bytes)
+      return new Float32Array(copy.buffer)
+    }
     const text = titles.filter(t=>t.text.trim() && t.start<d && t.end>t.start).slice(0,8)
-    if(text.length){
+    const captionText=prepareCaptionOverlays(captions,d)
+    if(text.length||captionText.length){
       const font=own('font.ttf')
-      await ff.writeFile(font,await fetchFile(new URL('fonts/Manrope-Variable.ttf',document.baseURI).toString()))
+      if(text.length)await ff.writeFile(font,await fetchFile(new URL('fonts/PitchCut-Title-800.ttf',document.baseURI).toString()))
       const filters=[]
       for(const [i,t] of text.entries()){
         const file=own('title-'+i+'.txt')
         await ff.writeFile(file,new TextEncoder().encode(t.text.trim().slice(0,100)))
-        const position=t.position==='top'?'0.12':t.position==='middle'?'0.48':'0.78'
-        filters.push(captionOverlayFilter(font,file,t.start,Math.min(t.end,d)).replace('y=h*0.78','y=h*'+position))
+        const style=reelTextStyle(t)
+        const filter=captionOverlayFilter(font,file,t.start,Math.min(t.end,d))
+        const styled=filter.replace('y=h*0.78','y=h*'+style.y.toFixed(5))
+          .replace('x=(w-text_w)/2','x=w*'+style.x.toFixed(5)+'-text_w/2')
+          .replace('fontsize=h/22','fontsize=h*'+style.size.toFixed(6))
+          .replace('fontcolor=white','fontcolor=0x'+style.color.slice(1))
+          .replace('bordercolor=black','bordercolor=0x'+style.edgeColor.slice(1))
+        const em=height*style.size
+        const border=Math.max(1,Math.round(em*.055))
+        const boxPad=Math.max(2,Math.round(em*.15))
+        filters.push(style.look==='box'?styled.replace('borderw=2','borderw=0:box=1:boxcolor=0x'+style.edgeColor.slice(1)+':boxborderw='+boxPad):style.look==='plain'?styled.replace('borderw=2','borderw=0'):styled.replace('borderw=2','borderw='+border))
+      }
+      if(captionText.length){
+        captionFontsDir=key+'-caption-fonts'
+        await ff.createDir(captionFontsDir)
+        const captionFont=captionFontsDir+'/Manrope-Variable.ttf'
+        files.add(captionFont)
+        await ff.writeFile(captionFont,await fetchFile(new URL('fonts/Manrope-Variable.ttf',document.baseURI).toString()))
+        const subs=own('captions.ass')
+        await ff.writeFile(subs,new TextEncoder().encode(reelCaptionAss(captions,d,width/height,captionLook)))
+        filters.push('ass='+subs+':fontsdir='+captionFontsDir)
       }
       f.push('['+v+']'+filters.join(',')+'[titled]'); v='titled'
     }
@@ -367,7 +430,21 @@ export async function renderReel(main: ReelMedia[], overlay: ReelMedia | null, m
   }finally{
     ff.off('log',log)
     signal?.removeEventListener('abort',cancel)
-    if(!signal?.aborted)for(const path of files)await ff.deleteFile(path).catch(()=>undefined)
+    if(!signal?.aborted){
+      for(const path of files)await ff.deleteFile(path).catch(()=>undefined)
+      if(captionFontsDir)await ff.deleteDir(captionFontsDir).catch(()=>undefined)
+    }
   }
 }
 
+
+export async function renderReel(main:ReelMedia[],overlay:ReelMedia|null,mask:ReelMask|null,format:ReelFormat,fades:ReelFadePlan,layout:ReelLayout,status:(s:string)=>void,music:ReelMusic|null=null,titles:ReelText[]=[],extracted:DetachedAudio[]=[],preset:ReelExportPreset='1080-30',progress?:(event:ReelRenderProgress)=>void,signal?:AbortSignal,captions:ReadonlyArray<Caption>=[],captionLook?:ReelCaptionLook){
+  const output=await runReel(main,overlay,mask,format,fades,layout,status,music,titles,extracted,preset,progress,signal,captions,false,captionLook)
+  if(!(output instanceof Blob))throw new Error('No usable MP4 was created.')
+  return output
+}
+export async function mixReelCaptionAudio(main:ReelMedia[],overlay:ReelMedia|null,format:ReelFormat,fades:ReelFadePlan,layout:ReelLayout,status:(s:string)=>void,music:ReelMusic|null,titles:ReelText[],extracted:DetachedAudio[],preset:ReelExportPreset,signal?:AbortSignal){
+  const output=await runReel(main,overlay,null,format,fades,layout,status,music,titles,extracted,preset,undefined,signal,[],true)
+  if(!(output instanceof Float32Array))throw new Error('No usable caption audio was created.')
+  return output
+}
