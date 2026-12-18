@@ -76,6 +76,9 @@ a:focus-visible{outline:2px solid #c6e2ff;outline-offset:4px}
  footer{padding:14px 16px;margin-top:15px;text-wrap:pretty}
 }
 @media(max-width:350px){.hero{--reel-size:56px}h1{font-size:2.18rem}.kicker{letter-spacing:.12em}}
+@media(min-width:540px) and (max-width:760px){
+ .reel{right:calc(var(--hero-pad) + clamp(36px,7.2vw,55px));top:calc(var(--hero-pad) + 32px)}
+}
 </style>
 </head>
 <body>
