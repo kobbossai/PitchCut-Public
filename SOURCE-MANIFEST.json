@@ -153,8 +153,8 @@
       "sha256": "af07f72511b3ab7e58cf032d1bb98ef5b291d0d0a34788e18fe0def83f5c453a"
     },
     "site/index.html": {
-      "bytes": 2733,
-      "sha256": "417ddd24c653b59337f9d0ed33aaa0cfc606a2c1ac4996638834c6625fb5ffff"
+      "bytes": 7104,
+      "sha256": "9277e487eded86734b7b599213079b6acc23fb7602c71372616cf790cd349ed1"
     },
     "site/manifest.webmanifest": {
       "bytes": 372,

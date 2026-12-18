@@ -1,12 +1,86 @@
 <!doctype html>
-<html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#081426"><title>PitchCut | KobBoss AI</title><meta name="apple-mobile-web-app-title" content="PitchCut"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" sizes="180x180" href="/icons/kobboss-pitchcut-icon-v1-180.png"><link rel="icon" type="image/png" sizes="192x192" href="/icons/kobboss-pitchcut-icon-v1-192.png"><link rel="manifest" href="/manifest.webmanifest">
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#091423">
+<meta name="description" content="PitchCut is a browser video editor. Trim clips, add captions and export MP4. Start as a guest or create a free profile.">
+<meta name="apple-mobile-web-app-title" content="PitchCut">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>PitchCut | KobBoss AI</title>
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/kobboss-pitchcut-icon-v1-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/kobboss-pitchcut-icon-v1-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at top,#142f55,#081426 60%);color:#eff6ff;font:16px/1.55 system-ui,sans-serif;padding:24px}main{width:min(100%,510px)}.panel{background:#0d1e35;border:1px solid #284566;border-radius:24px;padding:clamp(22px,6vw,38px)}.brand{color:#83c7ff;font-weight:800;letter-spacing:.12em;text-transform:uppercase;font-size:.78rem}h1{margin:6px 0;font-size:clamp(2.5rem,9vw,4rem);letter-spacing:-.055em;line-height:1.01}h2{margin:0 0 4px;font-size:1rem}p{margin:8px 0 15px;color:#c3d5ee}section{margin-top:26px}.action{min-height:46px;display:inline-flex;align-items:center;border-radius:12px;padding:10px 16px;background:#71bfff;color:#07192d;font-weight:800;text-decoration:none}.secondary{background:#122a48;color:#eaf5ff;border:1px solid #345b80}a:focus-visible{outline:3px solid #fff;outline-offset:4px}footer{margin-top:18px;background:#0d1e35;border:1px solid #284566;border-radius:18px;padding:19px 22px}footer p{margin:3px 0 10px;font-size:.88rem}footer a{color:#90ceff;font-weight:750}
+:root{color-scheme:dark;--ink:#091423;--paper:#edf5ff;--muted:#b5c5db;--accent:#a4cbff;--line:#314768}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 78% 0,#142e50 0,transparent 52%),var(--ink);color:var(--paper);font:16px/1.53 system-ui,sans-serif}
+.shell{width:min(100% - 40px,1080px);margin-inline:auto}
+header{display:flex;align-items:center;justify-content:space-between;padding:clamp(22px,4vw,40px) 0 18px}
+.brand{display:inline-flex;align-items:center;gap:11px;color:var(--paper);font-weight:780;font-size:1.17rem;letter-spacing:-.025em}
+.brand img{display:block;border:1px solid #55729b;border-radius:11px;width:39px;height:39px}
+.owner{display:inline-flex;align-items:center;min-height:44px;padding:6px 0 6px 12px;color:#a8bcd8;font-size:.79rem;text-decoration:none;font-weight:650}.owner:hover{color:#edf5ff;text-decoration:underline}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.88fr);align-items:center;gap:clamp(24px,5vw,67px);border:1px solid var(--line);border-radius:30px;overflow:hidden;padding:clamp(28px,5.5vw,64px);background:radial-gradient(ellipse at 115% 110%,#24416a 0,transparent 62%),linear-gradient(135deg,#15263f,#0e1c30 68%);box-shadow:0 24px 70px #02060d66}
+.kicker{margin:0 0 10px;color:var(--accent);letter-spacing:.16em;text-transform:uppercase;font-size:.72rem;font-weight:800}
+h1{margin:0;color:#f8fbff;font-size:clamp(4.1rem,9vw,7.35rem);font-weight:790;line-height:.96;letter-spacing:-.047em}
+.tagline{margin:16px 0 11px;color:#dceaff;font-size:clamp(1.27rem,2.5vw,1.96rem);line-height:1.18;font-weight:755;letter-spacing:-.036em}
+.tagline strong{color:var(--accent);font-weight:inherit}
+.intro{margin:0;color:var(--muted);font-size:1rem;max-width:41ch}
+.actions{display:grid;gap:9px;width:min(100%,320px);margin-top:23px}
+.action{display:flex;align-items:center;justify-content:center;gap:10px;min-height:49px;border-radius:13px;padding:10px 14px;text-decoration:none;font-weight:790;font-size:.95rem}
+.primary{background:#a8cfff;color:#0c2445;border:1px solid #bad9ff;box-shadow:0 8px 26px #24457666}
+.primary:hover{background:#c4e0ff}
+.secondary{background:#142844;color:#edf5ff;border:1px solid #456184}
+.secondary:hover{background:#203958}
+.note{margin:9px 0 0;color:#a8bad2;font-size:.79rem}
+.reel{position:relative;z-index:0;min-width:0;border:1px solid #45658e;border-radius:22px;background:#0b172a;box-shadow:0 20px 44px #03071077;padding:13px;transform:rotate(-3deg)}
+.reel-bar,.reel-meta{display:flex;align-items:center;justify-content:space-between;color:#b3c8e3;font-size:.63rem;letter-spacing:.12em;font-weight:760}
+.reel-bar{padding:2px 2px 10px}
+.reel-dots{color:#7daeff;letter-spacing:.2em}
+.frame{position:relative;display:grid;place-items:center;aspect-ratio:1.55;border:1px solid #365787;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 77% 22%,#78b6ff 0%,#416baf 16%,transparent 48%),linear-gradient(150deg,#243b65 2%,#172d50 50%,#25385b)}
+.frame::before{content:"";position:absolute;inset:13% 17%;border:1px solid #c7e2ff35;border-radius:8px}
+.frame-mark{isolation:isolate;display:grid;place-items:center;width:55px;height:55px;border:1px solid #b7d9ff9c;border-radius:18px;background:#162d54b3;color:#e7f3ff;font-size:1.38rem}
+.frame-caption{position:absolute;bottom:9%;margin:0;background:#0b1834c7;color:#edf5ff;border-radius:4px;font-size:.7rem;font-weight:700;padding:3px 8px}
+.reel-meta{margin-top:12px}
+.tracks{position:relative;display:grid;grid-template-columns:2fr .8fr 1.5fr;gap:5px;margin-top:7px}
+.tracks::after{content:"";position:absolute;left:53%;width:2px;top:-7px;bottom:-5px;background:#e1efff;box-shadow:0 0 8px #b5d6ff}
+.tracks i{height:19px;border-radius:4px;background:repeating-linear-gradient(115deg,#406ca8 0 4px,#527eba 4px 8px)}
+.tracks i:nth-child(2){background:#384f79}.tracks i:last-child{background:#4770a3}
+footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:21px 0 32px;padding:16px 19px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+footer strong{color:var(--paper);font-weight:730}
+.coffee{display:inline-flex;align-items:center;gap:8px;color:#d2e6ff;text-decoration:none;font-weight:720;border:1px solid #3c5475;border-radius:11px;padding:8px 11px}
+.coffee:hover{background:#172e4b}
+a:focus-visible{outline:2px solid #c6e2ff;outline-offset:4px}
+@media(max-width:760px){.shell{width:min(100% - 30px,560px)}.hero{grid-template-columns:1fr;border-radius:23px;padding:clamp(24px,6vw,36px)}.reel{display:none}.actions{width:100%}footer{padding:14px 4px;margin-top:15px}}
+@media(max-width:350px){h1{font-size:3.55rem}}
 </style>
-<link rel="stylesheet" href="./assets/kobboss-coffee-v2.css"><main>
-<div class="panel"><div class="brand">KobBoss AI</div><h1>PitchCut</h1><p>Film it. Keep the good bits.</p>
-<section><h2>Private workspace</h2><p>For the owner, with the existing connected accounts.</p><a class="action" href="https://pitchcut.cleancozy.co.uk/owner-sign-in.html">Owner sign-in</a></section>
-<section><h2>Public editor</h2><p>Cut clips, add captions and export. No account needed.</p><a class="action secondary" href="/editor/">Continue as guest</a>
-<a class="action secondary" href="https://accounts.kobbossai.co.uk/">Sign up / Sign in</a></section></div>
-<footer class="kb-coffee" aria-label="Support KobBoss"><h2 class="kb-coffee-title">Enjoying KobBoss?</h2><a class="kb-coffee-link" href="https://ko-fi.com/kobbossai" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">&#9749;</span> Buy us a coffee on Ko&#8209;fi <span aria-hidden="true">&#8599;</span></a><p class="kb-coffee-note">Optional. Helps keep PitchCut running.</p></footer>
-</main></html>
+</head>
+<body>
+<div class="shell">
+  <header><span class="brand"><img src="/icons/kobboss-pitchcut-icon-v1-192.png" width="39" height="39" alt="">KobBoss AI</span><a class="owner" href="https://pitchcut.cleancozy.co.uk/owner-sign-in.html">Owner sign-in</a></header>
+  <main class="hero" aria-labelledby="title">
+    <div>
+      <p class="kicker">Your clips. Your cut.</p>
+      <h1 id="title">PitchCut</h1>
+      <p class="tagline">Film it. <strong>Keep the good bits.</strong></p>
+      <p class="intro">Turn raw footage into a finished video right in your browser. Trim and join clips, add captions and titles, then export an MP4.</p>
+      <div class="actions">
+        <a class="action primary" href="https://accounts.kobbossai.co.uk/">Sign up / Sign in <span aria-hidden="true">&rarr;</span></a>
+        <a class="action secondary" href="/editor/">Continue as guest</a>
+      </div>
+      <p class="note">No account needed to edit.</p>
+    </div>
+    <div class="reel" aria-hidden="true">
+      <div class="reel-bar"><span>PITCHCUT / REEL EDIT</span><span class="reel-dots">&#9679; &#9679; &#9679;</span></div>
+      <div class="frame"><span class="frame-mark">&#9654;</span><span class="frame-caption">Keep the good bits.</span></div>
+      <div class="reel-meta"><span>TIMELINE</span><span>00:00 / 00:15</span></div>
+      <div class="tracks"><i></i><i></i><i></i></div>
+    </div>
+  </main>
+  <footer>
+    <span><strong>Enjoying KobBoss?</strong> Support is always optional.</span>
+    <a class="coffee" href="https://ko-fi.com/kobbossai" target="_blank" rel="noopener noreferrer">Buy us a coffee <span aria-hidden="true">&nearr;</span></a>
+  </footer>
+</div>
+</body>
+</html>
