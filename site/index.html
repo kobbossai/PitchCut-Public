@@ -16,7 +16,7 @@
 *{box-sizing:border-box}
 body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 78% 0,#142e50 0,transparent 52%),var(--ink);color:var(--paper);font:16px/1.53 system-ui,sans-serif}
 .shell{width:min(100% - 40px,1080px);margin-inline:auto}
-header{display:flex;align-items:center;justify-content:space-between;padding:clamp(22px,4vw,40px) 0 18px}
+header{display:flex;align-items:center;justify-content:space-between;padding:clamp(22px,4vw,40px) clamp(9px,2vw,16px) 18px}
 .brand{display:inline-flex;align-items:center;gap:11px;color:var(--paper);font-weight:780;font-size:1.25rem;letter-spacing:-.025em}
 .owner{display:inline-flex;align-items:center;min-height:44px;padding:6px 0 6px 12px;color:#a8bcd8;font-size:.79rem;text-decoration:none;font-weight:650}.owner:hover{color:#edf5ff;text-decoration:underline}
 .hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.88fr);align-items:start;gap:clamp(24px,5vw,67px);border:1px solid var(--line);border-radius:30px;overflow:hidden;padding:clamp(28px,5.5vw,64px);background:radial-gradient(ellipse at 115% 110%,#24416a 0,transparent 62%),linear-gradient(135deg,#15263f,#0e1c30 68%);box-shadow:0 24px 70px #02060d66}
@@ -25,7 +25,8 @@ h1{margin:0;color:#f8fbff;font-size:clamp(4.1rem,9vw,7.35rem);font-weight:790;li
 .tagline{margin:9px 0 14px;color:#dceaff;font-size:clamp(1.27rem,2.5vw,1.96rem);line-height:1.18;font-weight:755;letter-spacing:-.036em}
 .tagline strong{color:var(--accent);font-weight:inherit}
 .phone-note{margin:0;color:#c7daf2;font-size:.86rem;max-width:39ch}
-.intro{margin:16px 0 0;color:var(--muted);font-size:1rem;max-width:41ch}
+.intro{grid-column:1/-1;margin:0;padding:13px 17px;border:1px solid #527eae;border-left:4px solid #93c8ff;border-radius:13px;background:#213a5c;color:#e2efff;font-size:.94rem;line-height:1.48}
+.intro strong,.intro span{display:block}.intro strong{color:#f4f9ff;font-weight:760}.intro span{margin-top:3px}
 .actions{display:grid;gap:9px;width:min(100%,320px);margin-top:10px}
 .action{display:flex;align-items:center;justify-content:center;gap:10px;min-height:49px;border-radius:13px;padding:10px 14px;text-decoration:none;font-weight:790;font-size:.95rem}
 .primary{background:#a8cfff;color:#0c2445;border:1px solid #bad9ff;box-shadow:0 8px 26px #24457666}
@@ -41,7 +42,7 @@ h1{margin:0;color:#f8fbff;font-size:clamp(4.1rem,9vw,7.35rem);font-weight:790;li
 .home-guide p{margin:3px 0;font-size:.8rem;line-height:1.42}
 .home-guide .no-store{margin:0 0 8px;color:#b6cde9}
 .home-guide strong{color:#eef5ff}
-.reel{position:relative;margin-top:11px;z-index:0;min-width:0;border:1px solid #45658e;border-radius:22px;background:#0b172a;box-shadow:0 20px 44px #03071077;padding:13px;transform:rotate(-3deg)}
+.reel{position:relative;margin:11px 12px 0 0;z-index:0;min-width:0;border:1px solid #45658e;border-radius:22px;background:#0b172a;box-shadow:0 20px 44px #03071077;padding:13px;transform:rotate(-3deg)}
 .reel-bar,.reel-meta{display:flex;align-items:center;justify-content:space-between;color:#b3c8e3;font-size:.63rem;letter-spacing:.12em;font-weight:760}
 .reel-bar{padding:2px 2px 10px}
 .reel-dots{color:#7daeff;letter-spacing:.2em}
@@ -66,7 +67,7 @@ a:focus-visible{outline:2px solid #c6e2ff;outline-offset:4px}
  .title-stack{padding-right:calc(var(--reel-size) + 13px);min-height:var(--reel-size)}
  h1{font-size:clamp(3.2rem,9.7vw,5.35rem)}
  .tagline{font-size:clamp(1.06rem,3.2vw,1.57rem)}
- .reel{position:absolute;right:var(--hero-pad);top:var(--hero-pad);width:var(--reel-size);padding:0;margin:0;transform:none;border:none;background:none;box-shadow:none}
+ .reel{position:absolute;right:calc(var(--hero-pad) + clamp(7px,1.6vw,13px));top:var(--hero-pad);width:var(--reel-size);padding:0;margin:0;transform:none;border:none;background:none;box-shadow:none}
  .reel-bar,.reel-meta,.tracks{display:none}
  .frame{aspect-ratio:1;padding:0;border:none;background:none;overflow:visible}
  .frame::before{display:none}
@@ -74,7 +75,7 @@ a:focus-visible{outline:2px solid #c6e2ff;outline-offset:4px}
  .actions{width:100%}
  footer{padding:14px 16px;margin-top:15px;text-wrap:pretty}
 }
-@media(max-width:350px){.hero{--reel-size:56px}h1{font-size:2.95rem}.kicker{letter-spacing:.12em}}
+@media(max-width:350px){.hero{--reel-size:56px}h1{font-size:2.8rem}.kicker{letter-spacing:.12em}}
 </style>
 </head>
 <body>
@@ -101,7 +102,6 @@ a:focus-visible{outline:2px solid #c6e2ff;outline-offset:4px}
         <a class="action secondary" href="/editor/">Continue as guest</a>
       </div>
       <p class="note">No account needed to edit.</p>
-      <p class="intro">Turn raw footage into finished videos right in your browser. Trim and join clips, add captions and titles, then export as MP4.</p>
     </div>
     <div class="reel" aria-hidden="true">
       <div class="reel-bar"><span>PITCHCUT / REEL EDIT</span><span class="reel-dots">&#9679; &#9679; &#9679;</span></div>
@@ -109,6 +109,7 @@ a:focus-visible{outline:2px solid #c6e2ff;outline-offset:4px}
       <div class="reel-meta"><span>TIMELINE</span><span>00:00 / 00:15</span></div>
       <div class="tracks"><i></i><i></i><i></i></div>
     </div>
+    <p class="intro"><strong>Turn raw footage into finished videos right in your browser.</strong><span>Trim and join clips, add captions and titles, then export as MP4.</span></p>
   </main>
   <footer>
     <span><strong>Enjoying KobBoss?</strong> Support is always optional.</span>
