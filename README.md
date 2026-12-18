@@ -1,8 +1,10 @@
 # PitchCut Standalone
 
-PitchCut is a local-first video editor. Import and join clips, cut dead air, generate on-device English captions with the optional local speech model, use Reel Edit and Auto Build, and export MP4. In Reel Edit, add timed captions manually or use optional on-device speech recognition. Drag, resize and centre titles or captions, then tap them to customise the text, outline or box colour. No PitchCut account or subscription is required.
+PitchCut is a local-first video editor. Import and join clips, cut dead air, generate on-device English captions with the optional local speech model, use Reel Edit and Auto Build, and export MP4. In Reel Edit, add timed captions manually or use optional on-device speech recognition. Drag, resize and centre titles or captions, then tap them to customise the text, outline or box colour. No account or subscription is required to edit.
 
 The Socials workspace can copy a caption and open Buffer in a new tab. Download your video and upload it yourself; PitchCut does not connect to Buffer or post on your behalf. TikTok Shop remains a roadmap card. Build includes an optional Instagram Downloader for your own authorised Reels. There is no adaptive learning loop.
+
+Hosted PitchCut: https://pitchcut.kobbossai.co.uk/. Choose **Continue as guest** to open the editor, or **Sign up / Sign in** for an optional profile with email verification, a saved caption template and password recovery. Profiles do not sync editor drafts or connect social accounts. See [the web release](site/README.md).
 
 ## Run locally
 

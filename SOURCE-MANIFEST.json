@@ -1,8 +1,8 @@
 {
   "files": {
     ".gitignore": {
-      "bytes": 152,
-      "sha256": "442b62010885c58f0d26d17a287df1f49c3e22df7ac5d91fb1d9ee32312a5038"
+      "bytes": 313,
+      "sha256": "807baed6867354c4a9bc49aae09c6a92376b237df4e525e71909d32efc29d472"
     },
     "LICENSE": {
       "bytes": 1066,
@@ -13,8 +13,8 @@
       "sha256": "7d6eb981788066ab50c4d25d82438703ba6fbf8900f54e657fbb3f8a200adc3b"
     },
     "README.md": {
-      "bytes": 1877,
-      "sha256": "73a3fc0bde1ff7c4ab19e4f57b50498c197c52614363bcf04dd3cde7b4b35006"
+      "bytes": 3684,
+      "sha256": "18b9e2feb06f7ac6c06e29a0e7fad007bd6f02517e7a201fa20b2e8c03deec91"
     },
     "SOURCE-SHA.md": {
       "bytes": 399,
@@ -29,8 +29,8 @@
       "sha256": "d44ede7d3957145b37a60fda118b9dc3786bcce77d79e94bf939330ec201d59f"
     },
     "index.html": {
-      "bytes": 986,
-      "sha256": "92c937bd5ab1e0906805f7684eb849c4e20ad90f3cafab9b7fd38e927a29ebb5"
+      "bytes": 1188,
+      "sha256": "7d06d8d6ebab2b32e0c40fe51a1e8ef40cfda0d9467d09bab0de9db65804df11"
     },
     "install-speech-model.py": {
       "bytes": 1589,
@@ -56,13 +56,29 @@
       "bytes": 4387,
       "sha256": "58172e0c0fac2cda8a37b348164bb55e44b0e69051e557e92b1d3f6910141f7b"
     },
+    "public/fonts/PitchCut-Title-800.ttf": {
+      "bytes": 98056,
+      "sha256": "b9e4c5d1e0edfad0690105d889a6a60085ba2d85689299db9282a900828afa5e"
+    },
     "public/icons/icon.svg": {
       "bytes": 226,
       "sha256": "331407d7950ea8093969b83e8efd38e68bb9df335e3e2ffb7f30dd30598e1882"
     },
+    "public/icons/kobboss-pitchcut-icon-v1-180.png": {
+      "bytes": 8509,
+      "sha256": "ed2c42b2c8570ce6c5ca7870eaf51feba6fd91b5c83d558262f97d71548ab47b"
+    },
+    "public/icons/kobboss-pitchcut-icon-v1-192.png": {
+      "bytes": 9406,
+      "sha256": "33e97efab33e718ae01a6fe61a89405203d013a6ca55abcbce8d4b1b72613e66"
+    },
+    "public/icons/kobboss-pitchcut-icon-v1-512.png": {
+      "bytes": 42257,
+      "sha256": "fc5f926f19bff5b82728008a9e1a5fda541bd263105814dc544bc9b58bc0f788"
+    },
     "public/public-update.json": {
-      "bytes": 49,
-      "sha256": "fec78f481223e2f876b84245be40503f7a188ba865641844499019750775a5ff"
+      "bytes": 51,
+      "sha256": "900962958b2d4362d82954ec51ecff47234827d2d92b467648db494ddcce88a5"
     },
     "restore-ffmpeg-assets.py": {
       "bytes": 686,
@@ -72,13 +88,85 @@
       "bytes": 1025,
       "sha256": "02471824ee3ad3d4767b7e1d29ccd0f170d4584faf19d7e2a5ace74c5a3e57c1"
     },
+    "site/README.md": {
+      "bytes": 899,
+      "sha256": "7e7aea187250e3e2cf8212227cb58a2b4b25799c052d5615562bec61ff8f8605"
+    },
+    "site/accounts/README.md": {
+      "bytes": 949,
+      "sha256": "7c43df02227fe2f2e3a72894f0446145b1f1471382cd7bf08f816cd3fc9ff3f2"
+    },
+    "site/accounts/buffer.mjs": {
+      "bytes": 4654,
+      "sha256": "b6d2af40a7a591454caf9e66af80946622fd734e1cd63a27a49ef2cf3d2562e3"
+    },
+    "site/accounts/hosting.test.mjs": {
+      "bytes": 4588,
+      "sha256": "d1f9a61ffe8012f37671c80c6e973338161bff05dfd3bfe66b01c6e1b7df60e3"
+    },
+    "site/accounts/index.html": {
+      "bytes": 3130,
+      "sha256": "42fde0f30433bce60d9961e634657d14ed2e2979ce72f7efa16d8d656da5477f"
+    },
+    "site/accounts/package-lock.json": {
+      "bytes": 12343,
+      "sha256": "0b95a102dad87205b0436a2146bab020a6cb3e2c78847331dbd8fc9aa88d4467"
+    },
+    "site/accounts/package.json": {
+      "bytes": 299,
+      "sha256": "8280a0c35d7fd3378e00b82e3b3571dae0576921a503f534f604a6f83143a537"
+    },
+    "site/accounts/pitchcut-icon.png": {
+      "bytes": 8509,
+      "sha256": "ed2c42b2c8570ce6c5ca7870eaf51feba6fd91b5c83d558262f97d71548ab47b"
+    },
+    "site/accounts/production.mjs": {
+      "bytes": 4102,
+      "sha256": "121c04762179c2cff8ac796bac54da94ca65a632fec67d8833d681750d992d0b"
+    },
+    "site/accounts/profiles.test.mjs": {
+      "bytes": 4882,
+      "sha256": "3a4bf20b47a3e8a20c314ad8a1d5e962ca63c736e62f4093ea891b79e84c9f79"
+    },
+    "site/accounts/resend-mail.mjs": {
+      "bytes": 2222,
+      "sha256": "917b67ef72a85ef5ddde2de0ba85b7105852cf58d56449beba884d110166080f"
+    },
+    "site/accounts/resend-mail.test.mjs": {
+      "bytes": 2547,
+      "sha256": "716881c294f4dffc4084fc864fd91ce45f4d3e46b9dd4c25268225e822284042"
+    },
+    "site/accounts/server.mjs": {
+      "bytes": 11732,
+      "sha256": "12f76fdee2050e0147c167aa14edc01b5af0554e4e3c14819f3e84d9bdf3a158"
+    },
+    "site/accounts/style.css": {
+      "bytes": 3697,
+      "sha256": "84b37a06f689b2ebd25dee539618074a8f049f3b47ef1640ec7436cfca47b589"
+    },
+    "site/accounts/ui.js": {
+      "bytes": 4469,
+      "sha256": "ef56f4ecea1da69e0e857389af8db983d09b44f09a0dc62d323bf8171c688071"
+    },
+    "site/assets/kobboss-coffee-v2.css": {
+      "bytes": 1185,
+      "sha256": "af07f72511b3ab7e58cf032d1bb98ef5b291d0d0a34788e18fe0def83f5c453a"
+    },
+    "site/index.html": {
+      "bytes": 2733,
+      "sha256": "417ddd24c653b59337f9d0ed33aaa0cfc606a2c1ac4996638834c6625fb5ffff"
+    },
+    "site/manifest.webmanifest": {
+      "bytes": 372,
+      "sha256": "74413aac19f57814706c0a959a4cbbfdbc7af84a2618744363bbfb350394b2a4"
+    },
     "src/App.css": {
-      "bytes": 42491,
-      "sha256": "2626f7c42881acfbdc6e69497e0d2dc51bdb24bfd5787f1157cccf61d4af0db5"
+      "bytes": 42408,
+      "sha256": "15b39dfe485cef4722e2da53c74374a976ce690ff7c0fb08d69711e26fcc3450"
     },
     "src/App.tsx": {
-      "bytes": 62622,
-      "sha256": "7820cb7eeb851a16309d61e0d4e25c163b7014420724ff14eb5a5e726ecefdeb"
+      "bytes": 62702,
+      "sha256": "4858a158cb0b86f37aa2cabb2fff053f126290106fc70ffe6d821512dc28f0b9"
     },
     "src/assets/transition-coast.svg": {
       "bytes": 1379,
@@ -128,6 +216,14 @@
       "bytes": 2140,
       "sha256": "0033481f6d2f8f1f82f646ded1c301cdef5a8f4ba4eb9b98f0ef717585b9a3ec"
     },
+    "src/components/InstagramDownloader.css": {
+      "bytes": 401,
+      "sha256": "7aebbc9b28b5ac61b0b6d06622d3866a5f42a1d374f3bae3bffcefeb3ef89ccf"
+    },
+    "src/components/InstagramDownloader.tsx": {
+      "bytes": 4741,
+      "sha256": "dc7b4c2cfcd717f0ece092bb75820cf3602d0c6c2cef7b9550d23200df468776"
+    },
     "src/components/LibraryMedia.css": {
       "bytes": 4129,
       "sha256": "304d21b8bb89a88b6dfd5485becf13a32a3d9462478585ee920b49dd343ee82d"
@@ -153,12 +249,12 @@
       "sha256": "5c03bd2d60e25e3feb1bee406c0a13791fd50739eb1985eb431dd0e92d0f8cac"
     },
     "src/components/ReelEditor.css": {
-      "bytes": 25095,
-      "sha256": "db8142a06d60093d16887667a58566b3f78833cf8b3a34567c45b48dc0475549"
+      "bytes": 30666,
+      "sha256": "419fa9ad96b3bcb6bd0f3b4b60e09728737180d99cf49a444b419fbaadcf6640"
     },
     "src/components/ReelEditor.tsx": {
-      "bytes": 101327,
-      "sha256": "65aebf15d44e87bbf6c22b65a2ce387a77f2ffa70f81f02563637193c1906a96"
+      "bytes": 116782,
+      "sha256": "92e203e446dc59d650cba6dcb3b8778d97393d39524f09028f7659d9ed9f0863"
     },
     "src/components/ReelTimeline.tsx": {
       "bytes": 16358,
@@ -413,12 +509,12 @@
       "sha256": "ad0936f84f1df79d3697bfbff9c18f8ad58431c1cbaf2359c6a853b0fcc9f28b"
     },
     "src/index.css": {
-      "bytes": 1158,
-      "sha256": "0b1de2fb9bfcb2d8eb364643c380f731e61d772f8107c81b3c30ceff48b652f3"
+      "bytes": 1189,
+      "sha256": "59c85523f849a47c09d41abd3878c1993aafd106c9e593a5b2a89da8799967c8"
     },
     "src/lib/analysis.ts": {
-      "bytes": 14671,
-      "sha256": "2e06839084aa729b00d469225945f11444e047f7df0c5e6f69e3d853b7ba340c"
+      "bytes": 15042,
+      "sha256": "773337fda5608027cd6de3cdfe9ec41195350bdd118d54b3d671b2bfa0f31445"
     },
     "src/lib/auto-build-picture.ts": {
       "bytes": 5980,
@@ -509,8 +605,8 @@
       "sha256": "7fd5b096d4890bdd4c6e5f349bdc4e28db322eff871bd623834e66490d041048"
     },
     "src/lib/public-update.ts": {
-      "bytes": 1212,
-      "sha256": "73f5ebc937ee7aecefb52cd11185469ae015c89abb312ea1e6d99798103c0f08"
+      "bytes": 1214,
+      "sha256": "e98cd2ffb8863b67a9b3cf60435d8372cbaef6d434847f9fbe1c368f5b976c0f"
     },
     "src/lib/reel-archive.ts": {
       "bytes": 1564,
@@ -521,12 +617,16 @@
       "sha256": "ad8d00f992dab8d8a09624fb268faf5cd5f321c6b7b845f457df68d86af99518"
     },
     "src/lib/reel-draft.ts": {
-      "bytes": 2785,
-      "sha256": "0f64bba99e426a3eb65429da31ab158527aaef007dda1e341dc2eb445c8db8f7"
+      "bytes": 2869,
+      "sha256": "0cb1bbb8433c3c4ac5987191c8658503b4715d349e4d9558161975ff91297ba0"
     },
     "src/lib/reel-edit.ts": {
-      "bytes": 23541,
-      "sha256": "f39dd82a7a83ad634388d82f3c82b0c3ab30cd1ea4394abd517309c80e8357d1"
+      "bytes": 29186,
+      "sha256": "cf7ed2f33bb50f8b62cd1b44a86307a113adfa1a519d44e66903cdc2d2a0ba6f"
+    },
+    "src/lib/reel-karaoke.ts": {
+      "bytes": 3065,
+      "sha256": "5f971731bc0a65bc884c21438b60cd6a81360158e56c923180abfce19d2cc45a"
     },
     "src/lib/reel-photo.ts": {
       "bytes": 2753,
@@ -535,6 +635,10 @@
     "src/lib/reel-preview-audio.ts": {
       "bytes": 3090,
       "sha256": "1baf112a048f822f1ce47e8fd0012e1113672d46089094f21e981e6471bc036d"
+    },
+    "src/lib/reel-text-style.ts": {
+      "bytes": 1722,
+      "sha256": "c73096478d60c4bb1a266e59b7b1223b57d9b57fd6353ef86c0eaa59153b40d9"
     },
     "src/lib/reel-transitions.ts": {
       "bytes": 1341,
@@ -565,8 +669,8 @@
       "sha256": "7c8c3dfc0cdd370d44932828eb067ef771c8fe7996693221d5d4b90af6d54f2d"
     },
     "src/lib/video.ts": {
-      "bytes": 14189,
-      "sha256": "f150233731fcceaef3446e601eb6aead9ddb247d1f77a7cb38e664008c28dafd"
+      "bytes": 15624,
+      "sha256": "706c7071c69f1259329832d2f10b5bc6e1db2f9f9457ddf3d3c31bc6529745ec"
     },
     "src/lib/word-edit.ts": {
       "bytes": 1669,
@@ -583,6 +687,22 @@
     "src/vite-env.d.ts": {
       "bytes": 344,
       "sha256": "4d7623d5150899179cfce9ca9f898679ef64216de797177b79399ef5cda84f62"
+    },
+    "tools/instagram/reel_import.py": {
+      "bytes": 9665,
+      "sha256": "f5886b6ff179261d6489efe47a491b2d21e05a6bc6233da3a6d0ca1aff5ba82d"
+    },
+    "tools/instagram/serve.py": {
+      "bytes": 6327,
+      "sha256": "8f068a4a03a5b273f6845f0af3058da60e9fc30c2150a96149e2e57052858ad5"
+    },
+    "tools/instagram/test_reel_import.py": {
+      "bytes": 4372,
+      "sha256": "d47b46b4db680c1acac245ebb2f14209e58a3c570994c3fb7729494b5d316a82"
+    },
+    "tools/instagram/test_serve.py": {
+      "bytes": 1972,
+      "sha256": "bc8cc984c0965eedd22048f2fa9970413d6dac59efe2b8b40564ff5372c823af"
     },
     "tsconfig.app.json": {
       "bytes": 840,
@@ -601,8 +721,8 @@
       "sha256": "dfafcc0630ce75a857a1b1ae7a842595170e17155b8354375fae43dc2fa98619"
     },
     "vite.config.ts": {
-      "bytes": 1460,
-      "sha256": "e5a8734989413f85d3f73c2fc03408e6c6e7150c469a4c3048e44a4e88740a63"
+      "bytes": 1678,
+      "sha256": "a79a56f10c85f2d92adc2b26c3eb9c2b710217016e80f4bc43c48d02a8355aeb"
     }
   }
 }
