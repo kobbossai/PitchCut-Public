@@ -17,12 +17,12 @@
 body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 78% 0,#142e50 0,transparent 52%),var(--ink);color:var(--paper);font:16px/1.53 system-ui,sans-serif}
 .shell{width:min(100% - 40px,1080px);margin-inline:auto}
 header{display:flex;align-items:center;justify-content:space-between;padding:clamp(22px,4vw,40px) 0 18px}
-.brand{display:inline-flex;align-items:center;gap:11px;color:var(--paper);font-weight:780;font-size:1.17rem;letter-spacing:-.025em}
-.brand img{display:block;border:1px solid #55729b;border-radius:11px;width:39px;height:39px}
+.brand{display:inline-flex;align-items:center;gap:11px;color:var(--paper);font-weight:780;font-size:1.25rem;letter-spacing:-.025em}
+.hero-logo{display:block;width:clamp(43px,7.3vw,82px);height:auto;flex:none;border-radius:clamp(11px,1.65vw,18px);border:1px solid #5275a3}.title-lockup{display:flex;align-items:center;gap:clamp(10px,1.8vw,20px);width:max-content;max-width:100%}
 .owner{display:inline-flex;align-items:center;min-height:44px;padding:6px 0 6px 12px;color:#a8bcd8;font-size:.79rem;text-decoration:none;font-weight:650}.owner:hover{color:#edf5ff;text-decoration:underline}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.88fr);align-items:center;gap:clamp(24px,5vw,67px);border:1px solid var(--line);border-radius:30px;overflow:hidden;padding:clamp(28px,5.5vw,64px);background:radial-gradient(ellipse at 115% 110%,#24416a 0,transparent 62%),linear-gradient(135deg,#15263f,#0e1c30 68%);box-shadow:0 24px 70px #02060d66}
 .kicker{margin:0 0 10px;color:var(--accent);letter-spacing:.16em;text-transform:uppercase;font-size:.72rem;font-weight:800}
-h1{margin:0;color:#f8fbff;font-size:clamp(4.1rem,9vw,7.35rem);font-weight:790;line-height:.96;letter-spacing:-.047em}
+h1{margin:0;color:#f8fbff;font-size:clamp(3.37rem,8.55vw,6.3rem);font-weight:790;line-height:.96;letter-spacing:-.047em}
 .tagline{margin:16px 0 11px;color:#dceaff;font-size:clamp(1.27rem,2.5vw,1.96rem);line-height:1.18;font-weight:755;letter-spacing:-.036em}
 .tagline strong{color:var(--accent);font-weight:inherit}
 .intro{margin:0;color:var(--muted);font-size:1rem;max-width:41ch}
@@ -46,22 +46,23 @@ h1{margin:0;color:#f8fbff;font-size:clamp(4.1rem,9vw,7.35rem);font-weight:790;li
 .tracks::after{content:"";position:absolute;left:53%;width:2px;top:-7px;bottom:-5px;background:#e1efff;box-shadow:0 0 8px #b5d6ff}
 .tracks i{height:19px;border-radius:4px;background:repeating-linear-gradient(115deg,#406ca8 0 4px,#527eba 4px 8px)}
 .tracks i:nth-child(2){background:#384f79}.tracks i:last-child{background:#4770a3}
-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:21px 0 32px;padding:16px 19px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
-footer strong{color:var(--paper);font-weight:730}
-.coffee{display:inline-flex;align-items:center;gap:8px;color:#d2e6ff;text-decoration:none;font-weight:720;border:1px solid #3c5475;border-radius:11px;padding:8px 11px}
-.coffee:hover{background:#172e4b}
+footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:21px 0 32px;padding:16px 19px;border:1px solid #b4d7ff;border-radius:18px;background:linear-gradient(110deg,#c2ddff,#90bdf4);color:#203b60;font-size:.85rem;box-shadow:0 12px 26px #06112055}
+footer strong{color:#102747;font-weight:780}
+.coffee{display:inline-flex;align-items:center;gap:8px;color:#132d52;background:#f0f7ff;text-decoration:none;font-weight:750;border:1px solid #6e9dd5;border-radius:11px;padding:9px 12px;min-height:44px}
+.coffee:hover{background:#fff}
+.coffee:focus-visible{outline-color:#163a67}
 a:focus-visible{outline:2px solid #c6e2ff;outline-offset:4px}
-@media(max-width:760px){.shell{width:min(100% - 30px,560px)}.hero{grid-template-columns:1fr;border-radius:23px;padding:clamp(24px,6vw,36px)}.reel{display:none}.actions{width:100%}footer{padding:14px 4px;margin-top:15px}}
-@media(max-width:350px){h1{font-size:3.55rem}}
+@media(max-width:760px){.shell{width:min(100% - 30px,560px)}.hero{grid-template-columns:1fr;border-radius:23px;padding:clamp(24px,6vw,36px)}.reel{display:none}.actions{width:100%}footer{padding:14px 16px;margin-top:15px;text-wrap:pretty}}
+@media(max-width:350px){h1{font-size:3rem}.hero-logo{width:38px}}
 </style>
 </head>
 <body>
 <div class="shell">
-  <header><span class="brand"><img src="/icons/kobboss-pitchcut-icon-v1-192.png" width="39" height="39" alt="">KobBoss AI</span><a class="owner" href="https://pitchcut.cleancozy.co.uk/owner-sign-in.html">Owner sign-in</a></header>
+  <header><span class="brand">KobBoss AI</span><a class="owner" href="https://pitchcut.cleancozy.co.uk/owner-sign-in.html">Owner sign-in</a></header>
   <main class="hero" aria-labelledby="title">
     <div>
       <p class="kicker">Your clips. Your cut.</p>
-      <h1 id="title">PitchCut</h1>
+      <div class="title-lockup"><img class="hero-logo" src="/icons/kobboss-pitchcut-icon-v1-192.png" width="82" height="82" alt=""><h1 id="title">PitchCut</h1></div>
       <p class="tagline">Film it. <strong>Keep the good bits.</strong></p>
       <p class="intro">Turn raw footage into a finished video right in your browser. Trim and join clips, add captions and titles, then export an MP4.</p>
       <div class="actions">
